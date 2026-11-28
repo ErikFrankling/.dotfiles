@@ -1,3 +1,5 @@
+# Retired 2026-11-29 (see logins.nix): cloning sessions into a second browser
+# signed Erik out of Firefox. Kept for reference, not packaged.
 """Copy Erik's Firefox logins into the agent Chromium.
 
 Firefox is the source of truth. Its cookies (persistent ones from

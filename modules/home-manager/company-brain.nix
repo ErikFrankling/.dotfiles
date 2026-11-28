@@ -34,7 +34,7 @@ let
 
     - Never contact other people: send, post, reply, react, comment, invite or share nothing to anyone but Erik (Discord, X, LinkedIn, email, Teams, SMS, GitHub issues/PRs/comments, shared docs, links) unless Erik approved that exact message in this conversation. Drafts for him and notifications to him are fine.
     - Never delete, truncate, prune or rewrite agent traces (transcripts, session logs, run output: `~/.claude/projects`, `~/.codex*`, `~/.t3/userdata`, `~/agent-traces`, ...). Full list, and how to move them when a folder must go: `housekeeping` skill.
-    - Authentication (sign-in, OAuth/SSO, MFA, passkeys, existing logins) only in the real agent Chromium (`browser` MCP, `browser-use` skill), never T3's built-in `preview_*`; run `agent-cookie-sync` before asking Erik to log in.
+    - Authentication (sign-in, OAuth/SSO, MFA, passkeys, existing logins) only in the real agent Chromium (`browser` MCP, `browser-use` skill), never T3's built-in `preview_*`; it has its own logins (1Password), never copies of Erik's sessions.
     - Claude is the default model for everything, sub-agents included; a model Erik picks wins. Which model or provider for what: `model-tiers` skill.
     - Finish what Erik asked all the way to live and proven, without asking for steps inside the request. Never end a turn while waiting on something you started; wait inside the turn. Details, long jobs (`heavy`), "small before big" and what to do when something on the machines is broken: `machines` skill.
     - Remove worktrees and clones you created once merged (`housekeeping` skill).

@@ -9,8 +9,8 @@ or pages requiring existing account sessions, load **browser-use** and
 **computer-use**, and use the real agent Chromium/browser MCP. **Never probe
 T3 `preview_*` first for authentication.** Its isolated profile being logged
 out does not mean Erik is logged out. Do not send Erik to sign into that empty
-profile. Run `agent-cookie-sync` and repair it if necessary before asking for
-login help. Use configured computer-use tools for native dialogs. This applies
+profile. The agent Chromium has its own logins (never copies of Erik's
+sessions); log in there with 1Password per the browser-use skill. Use configured computer-use tools for native dialogs. This applies
 to both harnesses and subagents, on every machine. Public/unauthenticated UI
 previews may still use T3 preview. Full maintained rule: the browser-use skill
 (`modules/home-manager/computer-use/skill/browser-use/SKILL.md`); the global

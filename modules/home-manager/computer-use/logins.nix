@@ -6,10 +6,12 @@
   ...
 }:
 
-# Agents use Erik's logins instead of signing in themselves (each agent login
-# meant another phone 2FA prompt).
-# - agent-cookie-sync: copies his Firefox cookies into the agent Chromium
-#   every few minutes, so the agent is logged in wherever he is.
+# Agent logins.
+# - agent-cookie-sync (removed 2026-11-29, kept commented below): copied
+#   Erik's Firefox cookies into the agent Chromium every 5 minutes. Running one
+#   session in two browsers with different fingerprints looks like a stolen
+#   cookie, and Google, LinkedIn and others kept signing him out of Firefox
+#   (Erik: "really dumb"). The agent Chromium now has only its own logins.
 # - agent-canvas-token: a Canvas API token for KTH Canvas, which does not
 #   depend on KTH's 8-hour ADFS session. KTH caps tokens at 90 days; every
 #   ~60 days (when under 30 days are left) the expiry is moved forward again
@@ -19,22 +21,22 @@
 #   messages, peer reviews, quiz answers, profile or setting changes. Only
 #   the renewal below writes (the token's own expiry).
 let
-  cdpPort = 9222;
-  # Sites never copied from Firefox:
-  # - linkedin.com: LinkedIn revokes a session (li_at) as soon as it is used
-  #   from a second browser, logging out Firefox and the agent alike
-  #   (2026-10-21). The agent keeps its own LinkedIn login.
-  syncExcluded = [
-    "linkedin.com"
-  ];
-  python = pkgs.python3.withPackages (p: [
-    p.lz4
-    p.websocket-client
-  ]);
-  cookieSync = pkgs.writeShellScriptBin "agent-cookie-sync" ''
-    exec ${python}/bin/python3 -I ${./cookie-sync.py} \
-      --port ${toString cdpPort} ${lib.concatMapStringsSep " " (s: "--exclude ${s}") syncExcluded} "$@"
-  '';
+  # cdpPort = 9222;
+  # # Sites never copied from Firefox:
+  # # - linkedin.com: LinkedIn revokes a session (li_at) as soon as it is used
+  # #   from a second browser, logging out Firefox and the agent alike
+  # #   (2026-10-21). The agent keeps its own LinkedIn login.
+  # syncExcluded = [
+  #   "linkedin.com"
+  # ];
+  # python = pkgs.python3.withPackages (p: [
+  #   p.lz4
+  #   p.websocket-client
+  # ]);
+  # cookieSync = pkgs.writeShellScriptBin "agent-cookie-sync" ''
+  #   exec ${python}/bin/python3 -I ${./cookie-sync.py} \
+  #     --port ${toString cdpPort} ${lib.concatMapStringsSep " " (s: "--exclude ${s}") syncExcluded} "$@"
+  # '';
 
   canvasTokenSecret = osConfig.sops.secrets.canvas-token.path or null;
   # Database id of the token (not secret); Canvas needs it to update one.
@@ -69,32 +71,33 @@ in
 {
   config = lib.mkIf config.programs.agent-desktop.enable (
     lib.mkMerge [
-      {
-        home.packages = [ cookieSync ];
-
-        systemd.user.services.agent-cookie-sync = {
-          Unit = {
-            Description = "Copy Erik's Firefox logins into the agent Chromium";
-            After = [ "agent-chromium.service" ];
-          };
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${cookieSync}/bin/agent-cookie-sync --wait 60";
-            UMask = "0077";
-          };
-        };
-        systemd.user.timers.agent-cookie-sync = {
-          Unit.Description = "Copy Erik's Firefox logins into the agent Chromium";
-          Timer = {
-            OnActiveSec = "1min";
-            OnUnitActiveSec = "5min";
-          };
-          Install.WantedBy = [ "timers.target" ];
-        };
-        # A restarted Chromium has lost its session cookies: sync right away.
-        systemd.user.services.agent-chromium.Service.ExecStartPost =
-          "-${pkgs.systemd}/bin/systemctl --user start --no-block agent-cookie-sync.service";
-      }
+      # Removed 2026-11-29, see the top of this file.
+      # {
+      #   home.packages = [ cookieSync ];
+      #
+      #   systemd.user.services.agent-cookie-sync = {
+      #     Unit = {
+      #       Description = "Copy Erik's Firefox logins into the agent Chromium";
+      #       After = [ "agent-chromium.service" ];
+      #     };
+      #     Service = {
+      #       Type = "oneshot";
+      #       ExecStart = "${cookieSync}/bin/agent-cookie-sync --wait 60";
+      #       UMask = "0077";
+      #     };
+      #   };
+      #   systemd.user.timers.agent-cookie-sync = {
+      #     Unit.Description = "Copy Erik's Firefox logins into the agent Chromium";
+      #     Timer = {
+      #       OnActiveSec = "1min";
+      #       OnUnitActiveSec = "5min";
+      #     };
+      #     Install.WantedBy = [ "timers.target" ];
+      #   };
+      #   # A restarted Chromium has lost its session cookies: sync right away.
+      #   systemd.user.services.agent-chromium.Service.ExecStartPost =
+      #     "-${pkgs.systemd}/bin/systemctl --user start --no-block agent-cookie-sync.service";
+      # }
 
       (lib.mkIf (canvasTokenSecret != null) {
         home.packages = [ canvasToken ];

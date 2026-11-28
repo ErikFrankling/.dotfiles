@@ -1,6 +1,6 @@
 ---
 name: browser-use
-description: "Websites on Erik's PC through the agent Chromium (`browser` MCP, logged in like Erik): logins, web QA, forms, downloads. All authentication goes here, never T3 preview."
+description: "Websites on Erik's PC through the agent Chromium (`browser` MCP, its own logins via 1Password): logins, web QA, forms, downloads. All authentication goes here, never T3 preview."
 ---
 
 # Browser use on Erik's PC
@@ -11,13 +11,11 @@ description: "Websites on Erik's PC through the agent Chromium (`browser` MCP, l
 MFA/passkeys, password managers, or any page requiring an existing login.**
 Go directly to the real agent Chromium through the `browser` MCP described
 below; use `computer-use` for native dialogs. Do not probe preview first.
-T3's isolated preview profile has no synced Firefox logins: its sign-in page
-is not evidence that Erik is logged out. Never ask him to log into that empty
+T3's isolated preview profile has no logins: its sign-in page is not
+evidence that Erik is logged out. Never ask him to log into that empty
 profile instead of using the configured real browser.
 
-Run `agent-cookie-sync` before declaring a login missing. If it reports no
-profile, fix discovery: current Firefox uses `~/.config/mozilla/firefox`, with
-`~/.mozilla/firefox` as the legacy fallback. A genuine Google/other-provider
+A genuine Google/other-provider
 reauthentication challenge in the real browser may still require Erik; name
 that exact challenge. This rule applies on all laptops and the PC, for both
 harnesses and their subagents (Erik's explicit rule, 2026-11-10). Keep the
@@ -30,9 +28,8 @@ accounts.
 
 You have your own browser: **the agent Chromium**, a permanent Chromium running
 on your monitor AGENT-1 (workspace `agent`), separate from Erik's Firefox.
-**It is logged in wherever Erik is logged in in Firefox**: `agent-cookie-sync`
-copies his Firefox cookies into it every 5 minutes. It also has the **1Password
-extension**, which unlocks together with the 1Password desktop app on the PC. **You are allowed to use Erik's
+**It has its own logins**, made in it and kept in its permanent profile, and
+the **1Password extension**, which unlocks together with the 1Password desktop app on the PC. **You are allowed to use Erik's
 accounts.** Don't ask permission to use them. But read "Logins" below before you
 submit any login form: **a login must never set off a prompt on Erik's phone
 unless you warned him first.**
@@ -102,38 +99,22 @@ not for choosing what to click.
 
 ## Logins
 
-### 1. You are normally already logged in (Firefox cookie sync)
+### 1. Your own logins (no Firefox sync)
 
-Erik uses Firefox every day. The user timer `agent-cookie-sync.timer` copies his
-Firefox cookies (persistent ones and the session ones from Firefox's session
-store) into the agent Chromium every 5 minutes and right after the browser
-starts. So Canvas, Microsoft 365/Outlook, Gmail, GitHub, X and so on open
-already logged in, as Erik, with no sign-in and no phone prompt. Verified
-2026-10-21: Canvas, `outlook.office.com`, Gmail.
+The agent Chromium keeps its own sessions: you log in once (section 3) and the
+login stays in its profile. **Never copy, import or sync Erik's cookies,
+sessions or browser profile into it** (Erik, 2026-11-29). From 2026-10-21 to
+2026-11-29 `agent-cookie-sync` copied his Firefox cookies here every 5
+minutes; one session in two browsers looks like a stolen cookie, and Google,
+LinkedIn and others kept signing him out of Firefox. Those copies were
+cleared from this profile on 2026-11-29.
 
-- Firefox is the source of truth. A site is re-copied when its Firefox cookies
-  change or when your browser lacks one of them. Only sites Erik used in
-  Firefox in the last 30 days are copied (Chromium holds ~3300 cookies in
-  total; `agent-cookie-sync --days N` widens it for a one-off run). The sync
-  never deletes your cookies, so logins on sites Firefox has no cookies for
-  stay.
-- **Excluded sites** (`syncExcluded` in
-  `modules/home-manager/computer-use/logins.nix`): **`linkedin.com`**: LinkedIn revokes a
-  session the moment it is used from a second browser, which logged Erik out
-  of LinkedIn in Firefox on 2026-10-21. The agent browser keeps its own
-  LinkedIn login; logging in again needs approval in Erik's LinkedIn app, so
-  the phone rule applies. If any other site logs out (in either browser)
-  right after a sync, add it to `syncExcluded`, rebuild and tell Erik.
 - **KTH webmail** (`webmail.kth.se`, Outlook Web App forms login) needs no
   phone: 1Password fills `erikfran` and the password, click Sign in. Its
   session is a session cookie, so it is gone after the agent browser restarts.
-- Don't restart `agent-chromium` without reason: session-cookie logins the
-  agent made itself are lost (the Firefox ones come back with the sync).
-- If you hit a login page, first run `agent-cookie-sync -v` and reload. Erik
-  may have logged in in Firefox after the last run.
-- A login you make yourself in the agent browser stays there, but if Firefox
-  has the same site under another account, the next change in Firefox
-  overwrites it. Use Firefox's account, or ask Erik.
+- Don't restart `agent-chromium` without reason: session-cookie logins are
+  lost.
+- On a login page, log in with 1Password (section 3), minding the phone rule.
 
 ### 2. KTH Canvas: use the API token first (read-only)
 
@@ -160,7 +141,7 @@ under 30 are left (about every 60 days). That renewal is the only write. If it e
 (`POST /api/v1/users/self/tokens`, `expires_at` at most 89 days ahead), put it
 into `hosts/pc/secrets/secrets.yaml` with `sops set --value-stdin`, update
 `canvasTokenId` in `modules/home-manager/computer-use/logins.nix` and rebuild.
-For the Canvas web UI, the synced Firefox session works while Erik's does.
+For the Canvas web UI, log in yourself (KTH SSO: the phone rule applies).
 
 ### Microsoft Teams (Neptune Software): strictly read-only
 
@@ -219,11 +200,9 @@ Google "Is it you?" prompts, LinkedIn app approvals, SMS/WhatsApp codes and
 passkey prompts. If a login could end in one of those (submitting a password on
 those sites almost always does):
 
-1. Stop before submitting. Run `agent-cookie-sync -v` and reload: often you are
-   then logged in and no prompt is needed.
-2. Otherwise tell Erik in chat which site, why you need it, and that a prompt
-   will appear on his phone (or ask him to log in in Firefox, which the sync
-   then copies within 5 minutes). Wait for his OK. Don't submit the form
+1. Stop before submitting.
+2. Tell Erik in chat which site, why you need it, and that a prompt
+   will appear on his phone. Wait for his OK. Don't submit the form
    until he says go.
 3. Number-match prompts: tell him the number shown on the page.
 
@@ -239,8 +218,7 @@ page. Every attempt is another prompt.
 - the site wants a second factor you can't provide (see the phone rule),
   including security keys/passkeys (GitHub's `two-factor/webauthn` page).
 
-Best is to ask him to log in to the site **in Firefox**: the sync copies it to
-you and it stays useful for every later agent. Alternatively: *"Please run
+Ask him: *"Please run
 `agent-browser-login` (also in the app launcher) and log in to SITE; close the
 window when done."* It opens this same browser profile as a normal window on
 his screen with his keyboard; when he closes it the browser returns to AGENT-1

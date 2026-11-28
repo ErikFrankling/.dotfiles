@@ -11,8 +11,7 @@ description: "Desktop GUI work on Erik's PC (apps, windows, keyboard/mouse, scre
 work.** Login, OAuth/SSO, account linking, consent, MFA/passkeys, password
 managers and already-signed-in websites belong in the real agent Chromium
 (`browser` MCP), with this skill's computer-use tools for native dialogs.
-Load `browser-use` and run `agent-cookie-sync`; repair sync if it finds no
-Firefox profile. Do not probe T3 preview first or ask Erik to sign into its
+Load `browser-use`; the agent Chromium has its own logins (1Password). Do not probe T3 preview first or ask Erik to sign into its
 empty profile. It lacks the real browser's logins. Keep genuine MFA/physical
 approval requirements separate from this tooling mistake. This applies to
 Claude, Codex and subagents on every machine.
