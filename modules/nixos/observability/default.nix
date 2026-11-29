@@ -90,6 +90,11 @@ in
 
     services.alloy = {
       enable = true;
+      # nix-update-doctor: 2026-11-29 nixpkgs' build-time `alloy validate` cannot
+      # pass --stability.level, so it rejects otelcol.storage.file (public
+      # preview). The runtime flag below still applies. Re-enable when the
+      # module can pass flags to the check.
+      checkConfig = false;
       environmentFile = config.sops.templates."alloy.env".path;
       extraFlags = [
         "--server.http.listen-addr=127.0.0.1:12345"
