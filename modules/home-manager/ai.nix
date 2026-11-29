@@ -411,6 +411,10 @@ in
     # Google Antigravity (erik.frankling@gmail.com): the IDE and its `agy` CLI.
     antigravity-ide
     inputs.llm-agents.packages.${system}.antigravity-cli
+    # Factory Desktop, the Droid app (packages/factory-desktop.nix)
+    (pkgs.callPackage ../../packages/factory-desktop.nix {
+      inherit (inputs.llm-agents.packages.${system}) wrapBuddy;
+    })
     # kiro-fhs
     # vscode-fhs
     # windsurf
