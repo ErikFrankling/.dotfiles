@@ -241,7 +241,13 @@ fix it in the fork (`nix-update-doctor`, "T3 Code fork"), and rerun with
 Deployment ready; no pods failing in `homelab`, `flux-system`, `kube-system`,
 `cert-manager` or `traefik`; the nix cache answering; the wildcard certificate
 more than 20 days from expiry; DuckDNS resolving to `192.168.50.100`; VM 200
-running, VM 100 stopped; disk and memory not near full on the VM and the host.
+running, VM 100 stopped; disk and memory not near full on the VM and the host;
+Executor serving its apps: an Executor `search` with no query lists no
+`unavailableApps`. `phone/executor` only proves the server answers: from
+2026-11-18 to 12-02 every app failed with `AppEvaluationFailed` (502) while
+it stayed green, because the apps' builds had been deleted. That error on every
+app at once means missing builds, not accounts:
+`modules/home-manager/executor-apps/README.md`.
 
 - Homelab changes go in git and Flux applies them. Do not `kubectl apply` or
   edit live objects instead, and never suspend Flux; that is how the

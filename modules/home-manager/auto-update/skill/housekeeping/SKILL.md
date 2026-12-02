@@ -41,6 +41,12 @@ leftover `t3code-rebase*` worktrees from the fork job).
   used may go (Erik, 2026-11-18): e.g. `docker builder prune --filter until=48h`
   and dangling images (`docker image prune`) when the disk runs low. Build
   output that belongs to one finished worktree goes with that worktree.
+- **Anything inside a homelab volume** (`/var/lib/rancher/k3s/storage/pvc-*`
+  on the k8s node). That is a live service's data, whatever its names look
+  like. `executor-v2-data`'s `builds/` (`bld_*`, `dpl_*`, `code_*`) and
+  `repositories/` are Executor's built apps, not build output: deleting them on
+  2026-11-18 as "wasm-box build artifacts" broke every Executor app for two
+  weeks (no backup; recovery in `modules/home-manager/executor-apps/README.md`).
 
 ## Start of run: sweep what earlier runs left
 
