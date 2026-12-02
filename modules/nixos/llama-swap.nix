@@ -505,7 +505,7 @@ in
 
   environment.systemPackages = with pkgs; [
     rocmPackages.rocm-smi
-    nvtopPackages.amd
+    nvtop
     python3Packages.huggingface-hub
   ];
 
