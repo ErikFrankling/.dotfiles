@@ -78,6 +78,8 @@
     cf
     wrangler
     kubectl
+    # Google Cloud's CLI (`gcloud`, `gsutil`, `bq`); its login lives in ~/.config/gcloud.
+    google-cloud-sdk
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
