@@ -297,6 +297,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-02 02:25 (health-watch) — `alert/DiskFillingUp//dev/sda1/ext4/k8s` (since 01:11Z): k3s VM `/` 84% used, 118G free of 697G (17%), warning only; node slow (ssh/du time out under load). Same PVC/containerd growth as 11-16/11-17; nothing safe to delete, report only. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-02 00:25 (health-watch) — `alert/SystemdUnitFailed/pc/search-sync` (since 23:12Z): the 00:04 hourly run got `503 no available server` for 10 codex documents while the Onyx pods (api, web, model, embed) were recreated by a homelab rollout. Onyx answered 200 afterwards; a manual `systemctl --user start search-sync` finished clean (unit inactive, `--failed` empty). Deployment transient, no repair.
 
 - 2026-11-27 17:55 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 9.93% free, since 16:42Z): same laptop as 11-23/11-24 (`LaptopSilent`, `T3CodeErrors`, `DiskFillingUp`); ssh banner timeout again, so its disk cannot be measured or cleaned from the pc. Not a pc fault; look at it when it wakes on mains. Housekeeping: own clone clean, no worktrees or `result` links.
