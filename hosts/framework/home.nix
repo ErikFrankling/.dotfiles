@@ -293,16 +293,17 @@ in
       serverState='{"list":[],"projects":{},"lastProject":{},"recentlyClosed":{}}'
     fi
 
+    # The pc's opencode over Traefik (PQ TLS, lan-only), not plain HTTP to 192.168.50.232:4096.
     serverState="$(
       ${pkgs.jq}/bin/jq -c \
-        --arg url "http://192.168.50.232:4096" \
+        --arg url "https://opencode.erikfrankling.duckdns.org" \
         --arg name "PC" \
         '
           .list = (
             [
               (.list // [])[] |
               select(
-                (if type == "string" then . else (.http.url // .url // "") end) != $url
+                (if type == "string" then . else (.http.url // .url // "") end) as $u | ($u != $url and $u != "http://192.168.50.232:4096")
               )
             ] + [{
               type: "http",
