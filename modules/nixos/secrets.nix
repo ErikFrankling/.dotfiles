@@ -21,8 +21,13 @@
   sops.age.keyFile = "/var/lib/sops-nix/key.txt";
   sops.age.generateKey = true;
   # Legacy X25519 identity (the SSH key as age). Only files still encrypted
-  # to &primary need it; drop it once every file is on &pq.
-  sops.age.sshKeyPaths = [ "/home/${username}/.ssh/id_ed25519" ];
+  # to &primary need it; drop it once every file is on &pq. On the pc that
+  # key is kept only as id_ed25519.legacy-sops (it stopped being an SSH login
+  # key on 2026-12-03); sops-nix skips a path that does not exist.
+  sops.age.sshKeyPaths = [
+    "/home/${username}/.ssh/id_ed25519.legacy-sops"
+    "/home/${username}/.ssh/id_ed25519"
+  ];
 
   # sops.secrets.example-key = { };
   # sops.secrets.syncthing.framework.cert = { };

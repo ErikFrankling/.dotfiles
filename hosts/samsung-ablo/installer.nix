@@ -41,7 +41,7 @@
   networking.networkmanager.enable = true;
 
   users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJXhLc3vVBQPQLGlf4kMJ/WHXPlsXWzuustUwzFj/AaX erikf@arch-erik-pc"
+    "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBFeYJmk9SyKgpHYuThHgU1S/YNlgVbzVEh5Ao5R00oVs6125hvuzuHT4ugJpCqXKWEHcGyx592k2IqZf5K+X0af4ixFdj5FUKtbUB+v+u4tWasRaQ59a7U8OhvIAt21QGg== erikf@pc-p384"
   ];
 
   # Show the address on the console, in case the pc cannot find it.

@@ -286,8 +286,30 @@
       "sntrup761x25519-sha512"
       "sntrup761x25519-sha512@openssh.com"
     ];
-    # hostKeys keeps the nixpkgs default, which includes the post-quantum
-    # mldsa44-ed25519 host key (OpenSSH 10.6).
+    # The post-quantum mldsa44-ed25519 host key (OpenSSH 10.6), then ECDSA
+    # P-384 for clients without it (NSA/Valsorda 2026-12: move auth off
+    # 256-bit curves), then the nixpkgs defaults that existing pins and
+    # sops-nix (the RSA key as GPG) use.
+    hostKeys = [
+      {
+        type = "mldsa44-ed25519";
+        path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+      }
+      {
+        type = "ecdsa";
+        bits = 384;
+        path = "/etc/ssh/ssh_host_ecdsa384_key";
+      }
+      {
+        type = "ed25519";
+        path = "/etc/ssh/ssh_host_ed25519_key";
+      }
+      {
+        type = "rsa";
+        bits = 4096;
+        path = "/etc/ssh/ssh_host_rsa_key";
+      }
+    ];
   };
 
   # OpenSSH 10.6 cannot load an mldsa44-ed25519 host key made by the
@@ -302,9 +324,11 @@
     fi
   '';
 
-  # Erik's post-quantum login key (OpenSSH 10.6 mldsa44-ed25519), from the pc.
-  # The ed25519 key stays authorized for servers that cannot use it.
+  # Erik's login keys from the pc: post-quantum mldsa44-ed25519 (OpenSSH
+  # 10.6), and ECDSA P-384 (~/.ssh/id_ecdsa) for servers and GitHub that
+  # cannot verify it. The old ed25519 key was retired on 2026-12-03.
   users.users.${username}.openssh.authorizedKeys.keys = [
+    "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBFeYJmk9SyKgpHYuThHgU1S/YNlgVbzVEh5Ao5R00oVs6125hvuzuHT4ugJpCqXKWEHcGyx592k2IqZf5K+X0af4ixFdj5FUKtbUB+v+u4tWasRaQ59a7U8OhvIAt21QGg== erikf@pc-p384"
     "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVA549Cj4OunXxycw2l+zRqIDsj9+X7KbqsvGZTUgw5pDCChWbPFMZeF4TKQXcU7UaYMI/NvecVAxEI5iDzsTdDFlQ26uhqyGSRtjaPnxyHjJQVlLlY3uRg5Wy++kNoNBHlknV+D5RjPKDMNRlhcFX5AeLILMjsRX9/hsQ+lX8+klfqIxwk+g7EWurLdTTteWW3V3wO56dxOC4Kwt5GJtohuAfUmPdIYroSa3mifYDxQLhuT8jsj8iyaiKh6zTkhd9E5fl+n883/CHqW82KZyKkqY02dd74YZgN5XyP/RZ9a9/eidXOxnDEDnlZsG8sVOw8pXrse1Mhn6vnyJzGw34efTNtPL3WCpo7C1Q6o/w2uirpsyACC1ThHz09OteLPqXsnxobXUdfZBGqv2YtodqRXYHIBC3wxlQMpOIt/JBBtqV6TjydtFjfh1uSI2kTbrz+MxzxlT+UMyR7VktNclBMaLVXVYfkn28OfdD8+m21Fr3s2bWHdd74ef2PjF5VotWr/cqhR1rBD7qPSxRBDhLF6Jmr1nTDsh/+ZXUuTh4mPbsxo23EajNbwe5nuJHpTY3MYiqwPObN4ISDPVRXAUuE/PCYdpXmoJfKBzW+cb5abIeOJ1qIbJxY3Dtmxrs3v2AMETNZzsipPe03wLdtxs1jAOPsiRtqE7h795WC53+5/Ud8P/x0oxzsglEAgZLG8hkQTEBiLG5o6lawZe3xbLUye8TNOwvdTk+X7Zb+WZJMbGeSr1hv5t8jx7gbL8MEZCAcgGlP4gwsVh/ysCpcAuz02irGHDCpFpK1S5LjJLh06A2MdZOjrPjL7Dc8PfmTapHNeUVKF4Chgcp2uIGeBQ3u9qcuvwNkXJBwU+6a03gWrnCuV/tnYMnngTGRlRUUN9IcdznTHqay8HqZoUb9yy+an5lOV5EZOhpz/HC8T/E99AcndfqiFDc5MBjiDZLiLtNsemdufnLROTMWUc+wofNHO6Q5h6do6ytU7bqROGxKdUMXbBz52SPhMiGPEDujOUaAZiTtxu+fs+xDbIkeSEBxGN6YmPsd6OtQcq8qfq8wwRnyfCSjUXacLPJ8tboHkp7yIwGqWN/xO2oCsGzgXdkQUnHeII9aqMQEXioJe1HKoRulsip1AdBwusGQr3WtmF1W3w2aTHEJvMlgzhVx5SIXpjRMJWXeV4iAUw2SMWLoNVL8RbpDBGdvn1DBspaKnEVCTp2WLAnoHVJsHUHRXqtUBaM39kDBMBtX8CVEwTr2/AFFQMUAGrO4+svVpHdzOWHWqXf1WrNZbyJ5b9vmoEMghytMia3WGPbv38n9X531by6Nw+hl3cCD0vJmsYiMseRuQjcwi4qFIS4IP7pPTAJHTe2U51W+7e3TyWqe8HuP6H2XOtvID7JBcfIOQBL8EnGpVAa2ioEqqVtuGvpuM6HWHQlr/P7ZGEiAB4s3ULk4wn3MFy0uaA4Hxa2tdm6J48WazwKrjsqeAzeclOuyIUFwOBbhqlyqk2zTKoKaW/IrKdDvdm42Y6kx+95uCfGg2Q+qGs+Wn40oRimGK08AX4pHYWGov9NyhBZvrCoQD8lMdMLfWLiBmzu4zspzFk8ZMwP1QB2yJJq+b6m0SiT9kChKAVTA7Hjr+cMX/s+HSiSeEOP0bOqDa6IWSXeMhWGhG1KL1M5FemfnAhy4P+W8ebvfG1e7l0VDsj7xi3EWIU3qX7ps8RfxbRILQKGu/sGfDduXmoIAdpeRWlz+kopFovntLSn5NaKwKnXqIu0arwaarTsGQGrAmF33ZEtGCv0m2CrL erikf@pc-pq"
   ];
 
@@ -334,6 +358,11 @@
       Match originalhost pc,nix-builder exec \"test -e ~/.ssh/id_mldsa44_ed25519\"
         IdentityFile ~/.ssh/id_mldsa44_ed25519
         IdentitiesOnly yes
+      # Servers that cannot verify it (proxmox OpenSSH 10.0, k8s 9.6, GitHub):
+      # ECDSA P-384 rather than a 256-bit curve.
+      Match originalhost proxmox,k8s,naiaclaw,github.com exec \"test -e ~/.ssh/id_ecdsa\"
+        IdentityFile ~/.ssh/id_ecdsa
+        IdentitiesOnly yes
       Host pc
         Hostname 192.168.50.232
         User erikf
@@ -362,15 +391,28 @@
       Host proxmox
         Hostname 192.168.50.10
         User root
+        # ECDSA P-384 host key (pinned below) over ed25519.
+        HostKeyAlgorithms ^ecdsa-sha2-nistp384
       Host k8s naiaclaw
         Hostname 192.168.50.100
         User ubuntu
+        HostKeyAlgorithms ^ecdsa-sha2-nistp384
     ";
     # Pinned so unattended sessions (the morning systems check) can connect
     # in BatchMode without a first-contact prompt.
     knownHosts.framework.publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICZdbNRoE0KoFkRepeyTaxn/H0C84wlU/0zKguASTub5";
     # The pc's post-quantum host key (OpenSSH 10.6 mldsa44-ed25519). With
     # HostKeyAlgorithms ^ssh-mldsa44-ed25519 on Host pc, ssh checks this one.
+    # ECDSA P-384 host keys (homelab ops/updates/install.sh), preferred by
+    # HostKeyAlgorithms on Host proxmox and Host k8s above.
+    knownHosts.proxmox-p384 = {
+      hostNames = [ "proxmox" "192.168.50.10" ];
+      publicKey = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBCZCU21d2+W98w6kBC2haM0fXtbpImfbDMDqSoO8nNwRB1ESn1LQ4s96Fc9eenQC2d9bsyrGtuMITZE00zTzOes7/qjWPBENIBL1It8pZmlLlm7XkhbuaH/YVqpIpMgEhA==";
+    };
+    knownHosts.k8s-p384 = {
+      hostNames = [ "k8s" "naiaclaw" "192.168.50.100" ];
+      publicKey = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBFIC7hyMajxEMyTtFE3GiFRxYlIeofdSKXMjEIFxetPComTv8CYxcWVljWb15FwC8pDUNkeBebiE/mIoqFmEhhEmhEz21DGwd4XoW2FcLqDK8n54jQqRYtv03Ty9XCuC3g==";
+    };
     knownHosts.pc-pq = {
       hostNames = [
         "pc"

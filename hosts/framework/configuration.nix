@@ -91,12 +91,9 @@
   # OpenCode Go API key (modules/home-manager/ai.nix merges it into opencode auth.json).
   sops.secrets.opencode-go-key.owner = username;
 
-  # Moved out of the archived openvpn.nix when its import was dropped --
-  # without it this host would silently lose the pc's SSH access (password
-  # auth is off globally). Key name predates the pc's NixOS install.
-  users.users."${username}".openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJXhLc3vVBQPQLGlf4kMJ/WHXPlsXWzuustUwzFj/AaX erikf@arch-erik-pc"
-  ];
+  # Erik's login keys are authorized on every host in modules/nixos/default.nix.
+  # The ed25519 key that was here ("erikf@arch-erik-pc") was retired on
+  # 2026-12-03: its private half had leaked into an agent transcript.
 
   environment.etc."eduroam/ca.pem".source = ./eduroam-ca.pem;
 
