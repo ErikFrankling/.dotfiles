@@ -276,7 +276,37 @@
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = lib.mkDefault false;
+    # Post-quantum key exchange only (Erik, 2026-12-03): hybrid ML-KEM-768 or
+    # sntrup761, each with X25519. The nixpkgs default also offers plain
+    # curve25519 and DH, which a recorded session could be decrypted from
+    # later. Every client of these hosts is OpenSSH >= 9.0 (checked in the sshd
+    # logs: only the NixOS machines log in).
+    settings.KexAlgorithms = [
+      "mlkem768x25519-sha256"
+      "sntrup761x25519-sha512"
+      "sntrup761x25519-sha512@openssh.com"
+    ];
+    # hostKeys keeps the nixpkgs default, which includes the post-quantum
+    # mldsa44-ed25519 host key (OpenSSH 10.6).
   };
+
+  # OpenSSH 10.6 cannot load an mldsa44-ed25519 host key made by the
+  # experimental 10.4/10.5 support ("ssh-mldsa44-ed25519@openssh.com"); sshd
+  # then skips it and offers no post-quantum host key. Such keys were made on
+  # every host in Nov 2026. Replace one once; drop this when no host has one.
+  system.activationScripts.sshMldsaHostKey = ''
+    key=/etc/ssh/ssh_host_mldsa44_ed25519_key
+    if ${pkgs.gnugrep}/bin/grep -qs '^ssh-mldsa44-ed25519@openssh.com ' "$key.pub"; then
+      rm -f "$key" "$key.pub"
+      ${config.programs.ssh.package}/bin/ssh-keygen -q -t mldsa44-ed25519 -N "" -f "$key"
+    fi
+  '';
+
+  # Erik's post-quantum login key (OpenSSH 10.6 mldsa44-ed25519), from the pc.
+  # The ed25519 key stays authorized for servers that cannot use it.
+  users.users.${username}.openssh.authorizedKeys.keys = [
+    "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVA549Cj4OunXxycw2l+zRqIDsj9+X7KbqsvGZTUgw5pDCChWbPFMZeF4TKQXcU7UaYMI/NvecVAxEI5iDzsTdDFlQ26uhqyGSRtjaPnxyHjJQVlLlY3uRg5Wy++kNoNBHlknV+D5RjPKDMNRlhcFX5AeLILMjsRX9/hsQ+lX8+klfqIxwk+g7EWurLdTTteWW3V3wO56dxOC4Kwt5GJtohuAfUmPdIYroSa3mifYDxQLhuT8jsj8iyaiKh6zTkhd9E5fl+n883/CHqW82KZyKkqY02dd74YZgN5XyP/RZ9a9/eidXOxnDEDnlZsG8sVOw8pXrse1Mhn6vnyJzGw34efTNtPL3WCpo7C1Q6o/w2uirpsyACC1ThHz09OteLPqXsnxobXUdfZBGqv2YtodqRXYHIBC3wxlQMpOIt/JBBtqV6TjydtFjfh1uSI2kTbrz+MxzxlT+UMyR7VktNclBMaLVXVYfkn28OfdD8+m21Fr3s2bWHdd74ef2PjF5VotWr/cqhR1rBD7qPSxRBDhLF6Jmr1nTDsh/+ZXUuTh4mPbsxo23EajNbwe5nuJHpTY3MYiqwPObN4ISDPVRXAUuE/PCYdpXmoJfKBzW+cb5abIeOJ1qIbJxY3Dtmxrs3v2AMETNZzsipPe03wLdtxs1jAOPsiRtqE7h795WC53+5/Ud8P/x0oxzsglEAgZLG8hkQTEBiLG5o6lawZe3xbLUye8TNOwvdTk+X7Zb+WZJMbGeSr1hv5t8jx7gbL8MEZCAcgGlP4gwsVh/ysCpcAuz02irGHDCpFpK1S5LjJLh06A2MdZOjrPjL7Dc8PfmTapHNeUVKF4Chgcp2uIGeBQ3u9qcuvwNkXJBwU+6a03gWrnCuV/tnYMnngTGRlRUUN9IcdznTHqay8HqZoUb9yy+an5lOV5EZOhpz/HC8T/E99AcndfqiFDc5MBjiDZLiLtNsemdufnLROTMWUc+wofNHO6Q5h6do6ytU7bqROGxKdUMXbBz52SPhMiGPEDujOUaAZiTtxu+fs+xDbIkeSEBxGN6YmPsd6OtQcq8qfq8wwRnyfCSjUXacLPJ8tboHkp7yIwGqWN/xO2oCsGzgXdkQUnHeII9aqMQEXioJe1HKoRulsip1AdBwusGQr3WtmF1W3w2aTHEJvMlgzhVx5SIXpjRMJWXeV4iAUw2SMWLoNVL8RbpDBGdvn1DBspaKnEVCTp2WLAnoHVJsHUHRXqtUBaM39kDBMBtX8CVEwTr2/AFFQMUAGrO4+svVpHdzOWHWqXf1WrNZbyJ5b9vmoEMghytMia3WGPbv38n9X531by6Nw+hl3cCD0vJmsYiMseRuQjcwi4qFIS4IP7pPTAJHTe2U51W+7e3TyWqe8HuP6H2XOtvID7JBcfIOQBL8EnGpVAa2ioEqqVtuGvpuM6HWHQlr/P7ZGEiAB4s3ULk4wn3MFy0uaA4Hxa2tdm6J48WazwKrjsqeAzeclOuyIUFwOBbhqlyqk2zTKoKaW/IrKdDvdm42Y6kx+95uCfGg2Q+qGs+Wn40oRimGK08AX4pHYWGov9NyhBZvrCoQD8lMdMLfWLiBmzu4zspzFk8ZMwP1QB2yJJq+b6m0SiT9kChKAVTA7Hjr+cMX/s+HSiSeEOP0bOqDa6IWSXeMhWGhG1KL1M5FemfnAhy4P+W8ebvfG1e7l0VDsj7xi3EWIU3qX7ps8RfxbRILQKGu/sGfDduXmoIAdpeRWlz+kopFovntLSn5NaKwKnXqIu0arwaarTsGQGrAmF33ZEtGCv0m2CrL erikf@pc-pq"
+  ];
 
   # Mosh server on every host, so `mosh <host>` works between the machines.
   # Also opens UDP 60000-61000 in the firewall; the client comes from
@@ -292,10 +322,18 @@
         GSSAPIAuthentication yes
         GSSAPIDelegateCredentials yes
         # GSSAPIKeyExchange yes
+      # Erik's own servers: post-quantum key exchange only, and the
+      # post-quantum login key first (ed25519 next, for proxmox and k8s, whose
+      # OpenSSH predates mldsa44-ed25519). The pin to plain curve25519-sha256
+      # on pc (2026-07-22, no reason recorded; the OpenVPN era) is gone.
+      Host pc framework samsung-ablo proxmox k8s naiaclaw nix-builder
+        KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+        IdentityFile ~/.ssh/id_mldsa44_ed25519
+        IdentityFile ~/.ssh/id_ed25519
       Host pc
         Hostname 192.168.50.232
         User erikf
-        KexAlgorithms curve25519-sha256
+        HostKeyAlgorithms ^ssh-mldsa44-ed25519
       # Through the Proxmox host, which is on the tailnet: the laptop's LAN
       # address changes with DHCP and it is off the LAN when away, but its
       # tailnet address is fixed and reachable from proxmox either way. The
@@ -327,6 +365,12 @@
     # Pinned so unattended sessions (the morning systems check) can connect
     # in BatchMode without a first-contact prompt.
     knownHosts.framework.publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICZdbNRoE0KoFkRepeyTaxn/H0C84wlU/0zKguASTub5";
+    # The pc's post-quantum host key (OpenSSH 10.6 mldsa44-ed25519). With
+    # HostKeyAlgorithms ^ssh-mldsa44-ed25519 on Host pc, ssh checks this one.
+    knownHosts.pc-pq = {
+      hostNames = [ "pc" "192.168.50.232" ];
+      publicKey = "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVArHtR9MJ1ZcGhZ9JrtoLH7x5UuKNm/0EtTo6uVX8WqYLQQNlqoNBBu6RJYzfkG1XTV7H8wMzxTV6Jvl8tqN5ZFVhE/H7GKUixHC7SUCjZvuN16xGObakL/wlf/Ls+peLbJFSv+LM8mw3wUjHhAtrAatsiOAnFINcjFnlVqiwJko9h+08pAZDu5jZFuCKsJ/+65yqUCSzJJoMvCnOi0wi9NhOsXExCYu4nY6GEgPjma9VHNJBD9xNFqLJgs6mNA76IaiJfCNnE38K+koujzNQEO5kJNFFbaJLO5RVkENJ4qx/crq4xwcAWTXeohwxupEtArTOuFFgy6jq1qAA2q4hrGqr+pCdcPXgneEBgmY5AeLGV6JxaHuWuT7pxLAMRPvTB215T2YRplbIuL4UxE4dq2grHfdHsHC+e3evWyQzCkZQDYjvNXNbb8SpfWDRBH2A+H+XrZgkHwc0DhLMrRMXKbW/wAah/Y+QQV1hSNnVcYrBpJ5cOlKqlACVZewjMg4vnhkczPmokuuQAy44G346+6kTsiP6KLSXgepivBQGQTYRcDOsggwjo2jAvqzjMGqlSAcWr36VeHATv2BA5/Kyk8k4hnsjaTjvHhoQMUj54vQkMigO9BAgSxU3J04n0xENSWuFyIPGb/KexmNOlN+vjMOvdi/4flkJ7SA8V0/MpFZIWQMrQukh+3urROhoLhdg+ks+8MNrYWqCskFnlRhSa4+G1weyneueD3DIs7J/+ug3cBSsFLRCGcMl5B9fAPxL4O6BKw7sXn9yUTeD6ieXOu3PHn8ZqNnXgo9Bq6Vi3SuF8As1fCYutTC3psWRIyi+iL3ouDsGOJV5XfQo7hPvMGY9nbEvS85qkwXtFuR+qeWOUyEXFBkcFHGjth2L0ENxXICmxhJQFV3H9C30TeHNY1es03cyEDERvn8T2sxp76t2IIVuanrqs7u+5g5/dcpZjPe/63sgEDIDJ72vjHy2Kk0K/Od7xFNMfeQN5hqTv7NEY7rTZhJSRk6hm+uoDxqXCF48o7hifS1S56Wh7XjDK4BwgxUxTEkef+JZKAh2f8g4i1YOcpuuQxzCrjag+E481m+qGt7+iOy6001IerbsCD9PvfeZBbt3h0o0WmZjIpelIcNlGrgI31l/BWRPGak77VQokc0t5beRAK+XlKvTnjqk2477MvWvKFJ9pDz+8FTsxg5c1HcyLM9Ok3DSOWTRA2zelDe/vnbiHWfQK+mW70MOjRCAUrGwNrF5oWGsFX9Z1DpY5PbjMl4VXUBdXUf99WF9dcG4Il4QIoQzUnpul0EV68h+hpvLNwEm08dDCx5AtoyhY0FGZ9XfZhgKrA5nNTFhFUCwDsVY7qcLdYKwaf13bqaW+ZtWm3qGJAyEAZli34pioCzUbZXQEH2gWVZdr76eTKLX+SlX0ib3bLOr3+8IhmGm9QRYOx/LjskMEFZhJHyRdD9h8PE+13/DcOJT2BXutC/W37iTYB3tWkiPiuP9bggVEaJRnKXqLixMwzrJIHGtSYXeg4z98rX00karJv6ctB1L+UTcYbCTwDiV+FkTbo5gtoN0e8GjDk4kCeVwPyYOIIU3V1NQm+WfRfIlUqX9+91ibmnVFJuCQd5INWPpqAgPX6TBjCLl1xgwfpZD6ZiLvC1jKx4aHM5s61SGcWSwC9I3vSFJ/GI6aWjZWYb1TrMGcBOkEjdP9ib7C1h6jAgbAq/yHkfZE+6ULgDEPsbzDy9VaWpaJROrETxY9HuUYSlpkmvMYeU6JdpP2VnBu2sj72PhETyvntvN5puk+";
+    };
     # Generated before install and placed by nixos-anywhere (hosts/samsung-ablo/README.md).
     knownHosts.samsung-ablo.publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP5K5UIC0HoIp+45A4jKL/R6wWNqk0LIW+8ROmo+MBjD";
   };
