@@ -7,7 +7,7 @@
 # (homelab repo, kubernetes/homelab/ingress/dev-preview.yaml).
 #
 # Only the light part runs here. Embeddings come from the homelab
-# (192.168.50.100:8790, apps/x-graph-embed.yaml there): Erik, 2026-10-21,
+# (https://x-graph-embed.erikfrankling.duckdns.org, apps/x-graph-embed.yaml there): Erik, 2026-10-21,
 # heavy compute goes to the homelab so the PC never lags. The daily
 # bookmark/like import is a T3 scheduled task, not a unit, because it needs
 # the signed-in agent Chromium.

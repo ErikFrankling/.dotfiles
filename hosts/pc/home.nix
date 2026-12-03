@@ -358,7 +358,7 @@ in
         # 1.2x), big voice = Higgs through llama-swap (erik, 1.0x). The other
         # defaults (summary model, Higgs) live in the fork; see
         # research/read-aloud/2026-10-18.
-        "T3CODE_READ_ALOUD_SMALL_TTS_URL=http://192.168.50.100:8880/v1/audio/speech"
+        "T3CODE_READ_ALOUD_SMALL_TTS_URL=https://kokoro.erikfrankling.duckdns.org/v1/audio/speech"
         "T3CODE_READ_ALOUD_SMALL_VOICE=af_heart"
         "T3CODE_READ_ALOUD_SMALL_SPEED=1.2"
         # Native push to Erik's T3 app (the fork's apps/server/src/erikPush.ts):

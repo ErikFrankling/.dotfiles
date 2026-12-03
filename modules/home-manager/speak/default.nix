@@ -152,7 +152,7 @@ in
             # notify-erik is a system package (modules/nixos/notify).
             "SPEAK_AWAY_NOTIFY=/run/current-system/sw/bin/notify-erik"
             # Same small voice as T3's read-aloud (hosts/pc/home.nix).
-            "SPEAK_SMALL_TTS_URL=http://192.168.50.100:8880/v1/audio/speech"
+            "SPEAK_SMALL_TTS_URL=https://kokoro.erikfrankling.duckdns.org/v1/audio/speech"
             "SPEAK_SMALL_VOICE=af_heart"
             "SPEAK_SMALL_SPEED=1.2"
           ];
