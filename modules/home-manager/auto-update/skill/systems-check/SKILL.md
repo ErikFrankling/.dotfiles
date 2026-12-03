@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-04 00:40 (health-watch) — `alert/SystemdUnitFailed/pc/agent-input-plugin` (since 12-03 22:52Z): same as the 11-25 entry; each activation reruns the unit, which exits 1 "A different computer-use plugin is loaded; restart Hyprland to replace it" (loaded guard is 0.3.0-independent-seat, agent-windows also loaded, agent seat works). Only Erik may restart the compositor; clears after his next Hyprland restart. No repair. Housekeeping: own clone clean, no `result` links; 201 extra worktrees (T3/wasm-box, live or unfinished per earlier sweeps) left.
+
 - 2026-12-03 10:40 (health-watch) — `alert/DiskFillingUp` on pc (`/` 90% used, 172G free of 1.8T) and k8s (`/` 82% used, 128G free of 697G): warning only, same owners as 12-01/12-02 (agent worktrees, ~/.cache 92G Erik caches, ~/.t3 34G; k3s containerd/PV data, 10G of unused containerd images not safe to remove blindly). `docker image prune` reclaimed 0B. Nothing safe to delete; report only. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-03 06:25 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 7.18% free, since 05:09Z; `DiskFillingUp` also firing): same laptop and blocker as 12-02 08:00/08:25. Re-checked once: `ssh samsung-ablo` banner timeout, `samsung-ablo-home.tail017bd6.ts.net` port 22 refused; no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; nothing changed. Needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
