@@ -304,6 +304,7 @@
   # notify-gateway); everything else uses that URL, agents use loopback.
   networking.firewall.interfaces.eno1.allowedTCPPorts = [
     # 3773
+    3679 # Spotify Connect login for the wake-up alarm speaker (modules/home-manager/wake-speaker.nix)
     5900
     5901
     5902
@@ -314,7 +315,10 @@
   networking.firewall.extraCommands = ''
     iptables -A nixos-fw -i eno1 -p tcp --dport 4790 -s 192.168.50.100 -j nixos-fw-accept
     iptables -A nixos-fw -i eno1 -p tcp --dport 3773 -s 192.168.50.100 -j nixos-fw-accept
+    iptables -A nixos-fw -i eno1 -p tcp --dport 3678 -s 192.168.50.100 -j nixos-fw-accept
   '';
+  # mDNS, so the Spotify app finds the "Wake alarm" speaker (wake-speaker.nix).
+  networking.firewall.interfaces.eno1.allowedUDPPorts = [ 5353 ];
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
