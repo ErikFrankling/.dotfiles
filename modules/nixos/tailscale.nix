@@ -1,4 +1,9 @@
-{ config, otherPkgs, ... }:
+{
+  config,
+  lib,
+  otherPkgs,
+  ...
+}:
 {
   # Home VPN client. The Proxmox host runs a Tailscale subnet router that
   # advertises 192.168.50.0/24 (see homelab repo docs/tailscale.md), so joining
@@ -12,7 +17,31 @@
     # (UDP 41641) and must not wait out a nixpkgs hold. The nightly flake
     # update moves it; Tailscale's own auto-update cannot replace a Nix
     # store binary.
-    package = otherPkgs.pkgsUnstable.tailscale;
+    #
+    # 1.106.3 (2026-12-02) adds ML-KEM-768 to the WireGuard handshake
+    # (Noise_IKhfs+psk2, tailscale/wireguard-go), on by itself between peers
+    # that both run 1.106+ (ipn/ipnlocal peerUsesHybridHandshakes: peer cap
+    # >= 152). Until nixpkgs has it (NixOS/nixpkgs#596873), it is built from
+    # that PR's hashes; the override drops out once unstable catches up.
+    package =
+      let
+        upstream = otherPkgs.pkgsUnstable.tailscale;
+      in
+      if lib.versionAtLeast upstream.version "1.106.3" then
+        upstream
+      else
+        upstream.overrideAttrs (
+          finalAttrs: _: {
+            version = "1.106.3";
+            src = upstream.src.override {
+              tag = "v${finalAttrs.version}";
+              hash = "sha256-xdNOzdp+ZI4y2zL4nYnvccFxq/cchQ+S3AG3Qwyf2/w=";
+            };
+            # Both patches are in 1.106.
+            patches = [ ];
+            vendorHash = "sha256-OtxkMh/cpH2wN0+yThIRCVgtTwzK7rCqDl0LDgrVEYg=";
+          }
+        );
     # An OAuth client secret (tskey-client-...) used as the pre-auth key, so
     # enrollment needs no browser login. Unlike normal auth keys (90-day max),
     # OAuth client secrets NEVER expire, and the tag they enroll with disables
