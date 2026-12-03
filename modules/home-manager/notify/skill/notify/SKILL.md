@@ -119,7 +119,7 @@ the message in your final report instead.
 - Executor app `notify`: source in
   `~/.dotfiles/modules/home-manager/notify/executor-app`, deploy with
   `../deploy.sh`. Accounts: Discord webhook, ntfy token `executor`. It
-  reaches the T3 server at `http://192.168.50.232:3773`.
+  reaches the T3 server at `https://t3code.erikfrankling.duckdns.org`.
 - CLI: `~/.dotfiles/modules/nixos/notify/` (Discord webhook, Erik's Discord
   user id and the ntfy token in `secrets/notify.yaml`, sops).
 - Discord: server "Agents" (id 1562316035896512532), channel #notifications,

@@ -25,7 +25,7 @@ let
 
       endpoint = os.environ.get(
           "VOXTYPE_LLM_ENDPOINT",
-          "http://192.168.50.232:8000/v1/chat/completions",
+          "https://llm.erikfrankling.duckdns.org/v1/chat/completions",
       )
       model = os.environ.get("VOXTYPE_LLM_MODEL", "qwen3.5-27b")
       timeout = int(os.environ.get("VOXTYPE_LLM_TIMEOUT_SECS", "10"))

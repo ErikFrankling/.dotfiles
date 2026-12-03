@@ -569,7 +569,7 @@ in
           npm = "@ai-sdk/openai-compatible";
           name = "Llama Swap (local)";
           options = {
-            baseURL = "http://192.168.50.232:8000/v1";
+            baseURL = "https://llm.erikfrankling.duckdns.org/v1"; # PQ TLS via Traefik
           };
           models = {
             "qwen3.5-27b" = {

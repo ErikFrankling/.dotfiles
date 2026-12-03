@@ -15,7 +15,8 @@ token_file="${NOTIFY_ERIK_TOKEN_FILE:-/run/secrets/ntfy-agents-token}"
 discord_file="${NOTIFY_ERIK_DISCORD_FILE:-/run/secrets/discord-webhook-url}"
 discord_user_file="${NOTIFY_ERIK_DISCORD_USER_FILE:-/run/secrets/discord-user-id}"
 # The T3 server that holds the phone's push registration (Erik's PC).
-t3_url="${NOTIFY_ERIK_T3_URL:-http://192.168.50.232:3773}"
+# HTTPS through Traefik (X25519MLKEM768), not plain HTTP across the tailnet.
+t3_url="${NOTIFY_ERIK_T3_URL:-https://t3code.erikfrankling.duckdns.org}"
 
 usage() {
   cat <<'EOF'

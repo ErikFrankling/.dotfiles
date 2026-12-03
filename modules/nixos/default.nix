@@ -414,11 +414,18 @@
     # ECDSA P-384 host keys (homelab ops/updates/install.sh), preferred by
     # HostKeyAlgorithms on Host proxmox and Host k8s above.
     knownHosts.proxmox-p384 = {
-      hostNames = [ "proxmox" "192.168.50.10" ];
+      hostNames = [
+        "proxmox"
+        "192.168.50.10"
+      ];
       publicKey = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBCZCU21d2+W98w6kBC2haM0fXtbpImfbDMDqSoO8nNwRB1ESn1LQ4s96Fc9eenQC2d9bsyrGtuMITZE00zTzOes7/qjWPBENIBL1It8pZmlLlm7XkhbuaH/YVqpIpMgEhA==";
     };
     knownHosts.k8s-p384 = {
-      hostNames = [ "k8s" "naiaclaw" "192.168.50.100" ];
+      hostNames = [
+        "k8s"
+        "naiaclaw"
+        "192.168.50.100"
+      ];
       publicKey = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBFIC7hyMajxEMyTtFE3GiFRxYlIeofdSKXMjEIFxetPComTv8CYxcWVljWb15FwC8pDUNkeBebiE/mIoqFmEhhEmhEz21DGwd4XoW2FcLqDK8n54jQqRYtv03Ty9XCuC3g==";
     };
     knownHosts.pc-pq = {
