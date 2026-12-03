@@ -391,9 +391,17 @@ Options are exposed via `options.nix` files in module subdirectories (e.g., `mod
 
 #### 5. Secrets Handling
 
-Secrets use **SOPS with age**:
+Secrets use **SOPS with post-quantum age** (Erik, 2026-12-03, after the
+industry warning on RSA/ECC: "let's switch to post quantum"):
 
-- Keys stored in `~/.config/sops/age/keys.txt` or SSH keys
+- Recipients are `age1pq1...` (hybrid ML-KEM-768 + X25519, `age-keygen -pq`),
+  `&pq` in `.sops.yaml`. Never add a plain X25519 `age1...` recipient to a file:
+  sops wraps the data key once per recipient, so one X25519 recipient makes the
+  whole file as weak as X25519. Both repos are public; the history before
+  2026-12-03 holds X25519 ciphertext, so secrets from then count as exposed.
+- Hosts read the identity from `/var/lib/sops-nix/key.txt`
+  (`modules/nixos/secrets.nix`); for editing it is in
+  `~/.config/sops/age/keys.txt`. A new machine gets a copy of that file.
 - Secrets defined in `sops.secrets` attribute set
 - Encrypted files live in `hosts/*/secrets/secrets.yaml`
 
