@@ -13,9 +13,16 @@
   # sops.defaultSopsFile = ../../secrets/secrets.yaml;
   # sops.defaultSopsFormat = "yaml";
 
-  sops.age.keyFile = "/home/user/.config/sops/age/keys.txt";
-  sops.age.sshKeyPaths = [ "/home/${username}/.ssh/id_ed25519" ];
+  # Post-quantum age identity (age1pq, hybrid ML-KEM-768), 2026-12-03; the
+  # recipient is &pq in .sops.yaml. A new machine gets a copy of this file
+  # (root, 0600). Until then sops-nix generates a stand-in key here (a missing
+  # key file fails every secret, also the ones still on the legacy key);
+  # replace it with the real one.
+  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
   sops.age.generateKey = true;
+  # Legacy X25519 identity (the SSH key as age). Only files still encrypted
+  # to &primary need it; drop it once every file is on &pq.
+  sops.age.sshKeyPaths = [ "/home/${username}/.ssh/id_ed25519" ];
 
   # sops.secrets.example-key = { };
   # sops.secrets.syncthing.framework.cert = { };
