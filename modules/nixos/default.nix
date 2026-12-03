@@ -286,6 +286,17 @@
       "sntrup761x25519-sha512"
       "sntrup761x25519-sha512@openssh.com"
     ];
+    # Authentication off Ed25519 and 256-bit curves (Valsorda 2026-12: ML-DSA,
+    # else P-384 or RSA >= 3072). Applies to host keys offered and to login
+    # keys accepted, so the old ed25519 login keys (work laptop, two Termux
+    # phones, unused 60 days) no longer get in even if still listed.
+    # The framework overrides HostKeyAlgorithms until its post-quantum host
+    # key is pinned (hosts/framework/configuration.nix).
+    settings.HostKeyAlgorithms = lib.mkDefault "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256";
+    settings.PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256";
+    # Logins only with the keys declared below (users.users.*.openssh), not
+    # whatever has been appended to ~/.ssh/authorized_keys over the years.
+    authorizedKeysInHomedir = false;
     # The post-quantum mldsa44-ed25519 host key (OpenSSH 10.6), then ECDSA
     # P-384 for clients without it (NSA/Valsorda 2026-12: move auth off
     # 256-bit curves), then the nixpkgs defaults that existing pins and
@@ -405,7 +416,17 @@
         Hostname 192.168.50.100
         User ubuntu
         HostKeyAlgorithms ^ecdsa-sha2-nistp384
+      # GitHub offers ed25519, ECDSA P-256 and RSA-3072 host keys: only the
+      # RSA one (pinned below) is not a 256-bit curve.
+      Host github.com
+        HostKeyAlgorithms rsa-sha2-512,rsa-sha2-256
     ";
+    # GitHub's RSA-3072 host key, SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s
+    # as published at docs.github.com (githubs-ssh-key-fingerprints), 2026-12-03.
+    knownHosts.github-rsa = {
+      hostNames = [ "github.com" ];
+      publicKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=";
+    };
     # Pinned so unattended sessions (the morning systems check) can connect
     # in BatchMode without a first-contact prompt.
     knownHosts.framework.publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICZdbNRoE0KoFkRepeyTaxn/H0C84wlU/0zKguASTub5";

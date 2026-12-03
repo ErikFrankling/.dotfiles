@@ -95,6 +95,12 @@
   # The ed25519 key that was here ("erikf@arch-erik-pc") was retired on
   # 2026-12-03: its private half had leaked into an agent transcript.
 
+  # The pc pins only this machine's ed25519 host key (knownHosts.framework in
+  # modules/nixos/default.nix), so keep offering it until the framework's
+  # mldsa44-ed25519 host key is read and pinned there (it was offline on
+  # 2026-12-03). Then drop this line to get the shared post-quantum list.
+  services.openssh.settings.HostKeyAlgorithms = "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-ed25519";
+
   environment.etc."eduroam/ca.pem".source = ./eduroam-ca.pem;
 
   networking.networkmanager.ensureProfiles = {
