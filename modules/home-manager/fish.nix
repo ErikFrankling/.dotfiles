@@ -24,17 +24,6 @@ let
       set agent 1
     end
 
-    if [ -f /home/${username}/.ssh/id_ed25519 ]
-      if [ ! -f /home/${username}/.config/sops/age/keys.txt ]
-        echo "No age key found. Generating one..."
-        mkdir -p ~/.config/sops/age
-        nix-shell -p ssh-to-age --run "ssh-to-age -private-key -i ~/.ssh/id_ed25519 > ~/.config/sops/age/keys.txt" 
-      end
-    else
-      echo "No SSH key found. Use 
-      'scp ~/.ssh/id_ed25519.pub erikf@$pc:~/.ssh/'"
-    end
-
     # A flake only sees files git knows. Erik's rebuild stages everything; an
     # agent's does not, because ~/.dotfiles holds other sessions' scratch files
     # and half-done work (agents commit their own files first).
