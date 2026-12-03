@@ -292,11 +292,13 @@
     # phones, unused 60 days) no longer get in even if still listed.
     # The framework overrides HostKeyAlgorithms until its post-quantum host
     # key is pinned (hosts/framework/configuration.nix).
-    settings.HostKeyAlgorithms = lib.mkDefault "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256";
-    settings.PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256";
-    # Logins only with the keys declared below (users.users.*.openssh), not
-    # whatever has been appended to ~/.ssh/authorized_keys over the years.
-    authorizedKeysInHomedir = false;
+    # TRANSITION (2026-12-03): ed25519 stays accepted, and ~/.ssh/authorized_keys
+    # is read again, until every device Erik logs in from (phone, laptops) has a
+    # P-384 or mldsa44 key. The hard cutover locked him out. Remove ssh-ed25519
+    # here and set authorizedKeysInHomedir = false only after that.
+    settings.HostKeyAlgorithms = lib.mkDefault "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-ed25519";
+    settings.PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-ed25519";
+    authorizedKeysInHomedir = true;
     # The post-quantum mldsa44-ed25519 host key (OpenSSH 10.6), then ECDSA
     # P-384 for clients without it (NSA/Valsorda 2026-12: move auth off
     # 256-bit curves), then the nixpkgs defaults that existing pins and
