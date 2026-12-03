@@ -29,7 +29,10 @@ let
     ];
     text = ''
       # -F /dev/null: the PC's ssh_config has GSSAPI options this openssh rejects.
+      # Post-quantum key exchange only, as for the other homelab hosts. The
+      # worker (OpenSSH 10.2) has only an ed25519 host key, so no ML-DSA pin.
       ssh_base=(-F /dev/null -p ${toString port} -o UserKnownHostsFile=${knownHosts}
+        -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512
         -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=10
         -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -o LogLevel=ERROR)
       # One SSH connection per couple of minutes instead of five per run: the
