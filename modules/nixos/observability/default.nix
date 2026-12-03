@@ -87,6 +87,9 @@ in
     sops.templates."alloy.env".content = ''
       OTLP_TOKEN=${config.sops.placeholder.otlp-ingest-token}
     '';
+    # A rotated token otherwise sits unread until Alloy restarts, and the
+    # ingest drops what Alloy sends with the old one (2026-12-03).
+    sops.templates."alloy.env".restartUnits = [ "alloy.service" ];
 
     services.alloy = {
       enable = true;
