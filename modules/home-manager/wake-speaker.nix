@@ -7,7 +7,7 @@
 #   play the song, repeat it, full volume. It logs in once when Erik picks
 #   "Wake alarm" as the speaker in the Spotify app (zeroconf, :3679); the
 #   login is kept in ~/.config/go-librespot/state.json. (It was signed in
-#   through the browser login instead: credentials below.)
+#   with a spotify.com/pair code instead: credentials below.)
 # - wake-speaker-keepalive keeps the JBL usable all night. The Clip 3 turns
 #   itself off after 10-20 minutes without sound and that can't be switched
 #   off, so it gets a 25 Hz tone at -30 dB (too low for that speaker to play
@@ -65,13 +65,10 @@ let
     # Only the home network: advertising the Docker and VM bridges too made
     # phones try addresses they cannot reach.
     zeroconf_interfaces_to_advertise = [ "eno1" ];
-    # Signed in once in a browser (the Spotify login page, then a redirect to
-    # localhost:3680); the login is kept in state.json and reused after
-    # restarts. Zeroconf stays on so it still shows up in the Spotify app.
-    credentials = {
-      type = "interactive";
-      interactive.callback_port = 3680;
-    };
+    # Signed in once with a code entered at spotify.com/pair on Erik's phone
+    # (the journal shows the code); the login is kept in state.json and reused
+    # after restarts. Zeroconf stays on so it still shows up in the Spotify app.
+    credentials.type = "device_auth";
     server = {
       enabled = true;
       address = "0.0.0.0"; # the firewall lets only the homelab in (hosts/pc/configuration.nix)
