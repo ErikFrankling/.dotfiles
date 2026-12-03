@@ -100,7 +100,7 @@
     # ../../modules/nixos/ollama.nix
     inputs.home-manager.nixosModules.default
     ../../modules/nixos/secure-boot.nix
-    ../../modules/nixos/neptune.nix
+    # ../../modules/nixos/neptune.nix # LE staging roots for the Neptune dev cluster; off 2026-12-03: it now serves a production LE cert (YR2) that the stock CA bundle and Node trust
     ../../modules/nixos/llama-swap.nix
     ../../modules/nixos/agent-priority
     # ../../modules/nixos/kokoro-tts.nix # read-aloud small voice on the PC CPU; now on the homelab GTX 1060 (saves PC RAM)
