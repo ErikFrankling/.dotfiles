@@ -78,7 +78,7 @@ in
   #  tailnet, whose devices arrive here through the subnet router as LAN
   #  traffic. Re-asserted on every boot and rebuild like the login above.
   systemd.services.mullvad-lan = {
-    description = "Keep Mullvad's local network sharing allowed";
+    description = "Keep Mullvad's local network sharing allowed and its tunnel quantum-resistant";
     wantedBy = [ "multi-user.target" ];
     requires = [ "mullvad-daemon.service" ];
     after = [ "mullvad-daemon.service" ];
@@ -96,6 +96,9 @@ in
         sleep 1
       done
       mullvad lan set allow
+      # Post-quantum (ML-KEM) key exchange for the WireGuard tunnel; a daemon
+      # setting like the one above, so declared here rather than left to state.
+      mullvad tunnel set quantum-resistant on
     '';
   };
 
