@@ -240,10 +240,16 @@ in
           Hostname 192.168.50.100
           Port 2222
           User root
+          # Post-quantum host key (mldsa44-ed25519, OpenSSH 10.6) first.
+          HostKeyAlgorithms ^ssh-mldsa44-ed25519
       '';
       programs.ssh.knownHosts.nix-builder = {
         hostNames = [ "[192.168.50.100]:2222" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICZXiwXcb7cE0HJ5xwjWf6SqL3WFRvnItFstj2rKFmIv";
+      };
+      programs.ssh.knownHosts.nix-builder-pq = {
+        hostNames = [ "[192.168.50.100]:2222" ];
+        publicKey = "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAFmNgeYb0XKEQ90yDsCcJsRpYs35dmsvx1gyBdwx/VJPNBWfp/Xr/gAJryyrq7NaMsJDhl3MPb88wKOy9bRKupx/FDj3gcBAqRbpusniO40Z5L7UGckXcjcqbTomXIrHtJsCmeSiaDneTug0/5RXEoXXTI2okARwI4Y0+Gn95ho+JycozuGHkqT2K95MUm7N7ufGeTKS2v9u6GqYJW3NmSAhGTky2g3S7AaNrFc2CfU6CJVU1EWWhi59tg5p2DxuOwK7KgbqLeDwz6n8nsVKlcmI6JGYXC2sG2CbkOpA2WxAI82DZ6NNb6bgT0G/DyYyraHRVnTQWgAYY6el1yCuN5jehXj+TL140zgM1pZXX8RYKB0FpdCX54kfKoxQnwgsI31mRZx8ucRpm1PyLNZtWJ7/8hKaDH95C/XlYrcKjcH1apVDM40GBGh5TH4HwiMDT9n+uHHCPB6BOQpU+ecaOYbJS3vffpxVDPCk4HY36RBFbb78nCP5599gv5XWtLaOHQj7/IqZDPXOj+nhBnaEij1GSbdbD7aE2lM0KP/Ui3Dc9SeMa8OjQp3UfAtyJizdBQhhYhIt1v8z1ln4wsGumM+Tzjzu9BNq3ELs+EZo/RF6/PNwgNetW0Sbc+aKoF2FjJQKqi1on4jm0mRTPVfigXT6O4Ec6raGjQRGIGikuYkXfm3kxmgegciBQqxnsfn2QUp3JM6OYFR1gXozkqse3l5oe7/mb7tEtxV2mQECjBQWd4HpAPFX6FFPkenxvSalINAXX/207ZK3w34BD6yxSN9oL8nO/tTy9kqEyr3djL5e1WIrjz95fIHodjr7dTNqmHTQMTE8FDV4s6Wgf8oLZOe/avYwkMqljQFHg4+saRtYDrJNUcvzCUUnq9r/bk2Xz/asDsjTktUDWpopbNa3zfHxdH8KqzVO35IKYlIRk2+D+K3XYhVu4MQaHVj2wCfENyMthIk8NhiFWA4jVp60aFXTD+uS046h1Di40LVl5lHwJF14f8//emHoFhOBUzPVYKz9+D34jVY5HN57hBukNvkVkvjbkg4ZQNhoo+8CdMD9GRgY+EJqq9Necirvx/Hl9JBTj2+l9wLktmJg4mjGOHL6H66yvcCOLyGDWm/G1/l6n4rFwxX4iz8dZ2VSnma2i6WRreNfZHYEJwt7Kak/+soUzt0f3Z2FrcPo8ttlJuZ/rfsL+JuIZxnj/bLLeF3WsZlDZn69j9aUdgEfAHCULf5op642c5whCehTq+/YMFnbVG4BcAcVdzIQp2dq8rEHQFLbCj9MNxWEt0aFpfKnPSrSw0MsSvRsXiCzIxf7gicyWhQRJK84A/5j4ZxuZQn9NRDPxQKH3/m/R+q+JEfmgA7hEjkqd+EInMgkqNU0kXsB8siSdCCD4ZlM2xXewt1WbzILHd4fcYI+2iumZoa9JG+ZLKe7XJFNCSQj6GMRieWxBrT6Lwx7SYpmnyuiAeBGMasFgkFlZx1PdlLaqgVAGSZ6cZUlOwrix4Wk5o5SGFpt12CkUtEpNxrPAuppcXFXIWg3xsuvNNwZ7mkDpg0iFFpWnJP6Kc1xmuLfhZS2VSl/XAtGMco07Y8uBsR3MCSY5fA89rYK7JFnG8X86whjEV+cCx+ssgMvjCNdBqbTsBI7X3fFfbkBviXgZd9w9Up4Qd/R9out3vvuzAFjVMeRHNerzBm1R0WFE2Jx97tYVg4XQ2otE8ohtlIGlaTOkq7NAdLs5zI5gcOp1auMNlpyzLzXHbzehffdNm27HutRHYM7TIebX+fdI+PsnFKB2JaMx";
       };
     }
 

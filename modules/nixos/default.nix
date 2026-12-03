@@ -322,14 +322,18 @@
         GSSAPIAuthentication yes
         GSSAPIDelegateCredentials yes
         # GSSAPIKeyExchange yes
-      # Erik's own servers: post-quantum key exchange only, and the
-      # post-quantum login key first (ed25519 next, for proxmox and k8s, whose
-      # OpenSSH predates mldsa44-ed25519). The pin to plain curve25519-sha256
-      # on pc (2026-07-22, no reason recorded; the OpenVPN era) is gone.
+      # Erik's own servers: post-quantum key exchange only. The pin to plain
+      # curve25519-sha256 on pc (2026-07-22, no reason recorded; the OpenVPN
+      # era) is gone.
       Host pc framework samsung-ablo proxmox k8s naiaclaw nix-builder
         KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+      # The post-quantum login key (mldsa44-ed25519), alone, where it exists:
+      # the ssh agent holds both keys and would offer ed25519 first. A machine
+      # without the key (the framework until it gets a copy) uses ed25519.
+      # proxmox (OpenSSH 10.0) and k8s (9.6) cannot verify mldsa44-ed25519.
+      Match originalhost pc exec \"test -e ~/.ssh/id_mldsa44_ed25519\"
         IdentityFile ~/.ssh/id_mldsa44_ed25519
-        IdentityFile ~/.ssh/id_ed25519
+        IdentitiesOnly yes
       Host pc
         Hostname 192.168.50.232
         User erikf
