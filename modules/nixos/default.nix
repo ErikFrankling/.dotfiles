@@ -363,6 +363,14 @@
       Match originalhost proxmox,k8s,naiaclaw,github.com exec \"test -e ~/.ssh/id_ecdsa\"
         IdentityFile ~/.ssh/id_ecdsa
         IdentitiesOnly yes
+      # Transition (2026-12-03): the framework (offline when the old ed25519
+      # key was retired) authorizes only that key until it activates this
+      # config. Remove this block, and ~/.ssh/id_ed25519.old on the pc, once
+      # the framework has been rebuilt.
+      Match originalhost framework exec \"test -e ~/.ssh/id_ed25519.old\"
+        IdentityFile ~/.ssh/id_mldsa44_ed25519
+        IdentityFile ~/.ssh/id_ecdsa
+        IdentityFile ~/.ssh/id_ed25519.old
       Host pc
         Hostname 192.168.50.232
         User erikf
