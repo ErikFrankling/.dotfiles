@@ -61,6 +61,9 @@ let
     mpris_enabled = false; # not one of Erik's media players
     zeroconf_enabled = true;
     zeroconf_port = 3679;
+    # Only the home network: advertising the Docker and VM bridges too made
+    # phones try addresses they cannot reach.
+    zeroconf_interfaces_to_advertise = [ "eno1" ];
     credentials = {
       type = "zeroconf";
       zeroconf.persist_credentials = true;
