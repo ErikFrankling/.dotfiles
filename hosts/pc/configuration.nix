@@ -42,6 +42,9 @@
   # (hosts/samsung-ablo/tailnets.nix). The pc is not a tailnet node, so it
   # reaches that node through proxmox, the tailnet's LAN router, and knows
   # its MagicDNS name from here. Tailnet addresses are fixed per node.
+  # The link uses https://samsung-ablo-home.tail017bd6.ts.net (tailscale
+  # serve on the laptop, 2026-12-03): the proxmox -> pc hop is plain LAN, so
+  # the old http://...:3773 link sent its token unencrypted across it.
   networking.hosts."100.117.112.105" = [
     "samsung-ablo-home.tail017bd6.ts.net"
     "samsung-ablo-home"
@@ -294,8 +297,13 @@
   # arrive here too). wayvnc runs without auth on purpose; this interface
   # scoping is the guard. 5900 = both monitors, 5901/5902 = single monitors
   # (see hosts/pc/home.nix).
+  # T3 Code (:3773) is no longer open to the whole interface (2026-12-03): it
+  # runs plain HTTP with T3CODE_UNSAFE_NO_AUTH, so every LAN or tailnet device
+  # (the subnet router forwards the tailnet here) was admin. Only Traefik on
+  # the k3s VM may connect (https://t3code.erikfrankling.duckdns.org, Gatus,
+  # notify-gateway); everything else uses that URL, agents use loopback.
   networking.firewall.interfaces.eno1.allowedTCPPorts = [
-    3773
+    # 3773
     5900
     5901
     5902
@@ -305,6 +313,7 @@
   # the k3s VM (192.168.50.100) may connect -- never the whole LAN.
   networking.firewall.extraCommands = ''
     iptables -A nixos-fw -i eno1 -p tcp --dport 4790 -s 192.168.50.100 -j nixos-fw-accept
+    iptables -A nixos-fw -i eno1 -p tcp --dport 3773 -s 192.168.50.100 -j nixos-fw-accept
   '';
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.

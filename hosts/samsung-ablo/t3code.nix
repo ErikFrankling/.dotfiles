@@ -40,9 +40,11 @@
     enable = true;
     server.enable = true;
     # The pc's server links to this one (Erik, 2026-11-13) at
-    # http://samsung-ablo-home.tail017bd6.ts.net:3773 (tailnets.nix,
-    # hosts/pc/configuration.nix). New threads still never land on another
-    # machine on their own.
+    # https://samsung-ablo-home.tail017bd6.ts.net (tailscale serve,
+    # tailnets.nix; until 2026-12-03 plain http on :3773), and this one links
+    # to the pc at https://t3code.erikfrankling.duckdns.org (Traefik; the
+    # pc's :3773 only accepts the homelab and loopback since 2026-12-03).
+    # New threads still never land on another machine on their own.
     # Until 2026-11-13: userSettings.linkedEnvironmentsEnabled = false;
     userSettings.linkedEnvironmentsEnabled = true;
     clientSettings.loadBalancingEnabled = false;

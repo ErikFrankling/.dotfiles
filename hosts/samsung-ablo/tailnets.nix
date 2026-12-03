@@ -189,6 +189,39 @@ in
     serviceConfig.ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString t3Port}";
   };
 
+  # T3 Code on the home tailnet over HTTPS (2026-12-03), for the pc's linked
+  # environment: https://samsung-ablo-home.tail017bd6.ts.net (port 443).
+  # `tailscale serve` in the namespaced daemon terminates TLS with the node's
+  # Let's Encrypt certificate (needs "HTTPS Certificates" on in the home
+  # tailnet's admin console, DNS page). The namespace has its own loopback,
+  # so it reaches T3 through a root-only Unix socket on the host instead of a
+  # TCP port. Before this, the pc linked it as plain
+  # http://samsung-ablo-home...:3773; the pc is no tailnet node, so that hop
+  # crossed the home LAN from proxmox unencrypted.
+  systemd.sockets.t3code-home-proxy = {
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ "/run/t3code-home.sock" ];
+    socketConfig.SocketMode = "0600";
+  };
+  systemd.services.t3code-home-proxy = {
+    description = "T3 Code for tailscale serve on the home tailnet";
+    serviceConfig.ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString t3Port}";
+  };
+  systemd.services.tailscaled-home-serve = {
+    description = "Home tailnet: serve T3 Code over HTTPS";
+    wantedBy = [ "tailscaled-home-up.service" ];
+    after = [ "tailscaled-home-up.service" ];
+    partOf = [ "tailscaled-home.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    # Idempotent; the config persists in tailscaled-home's state.
+    script = ''
+      ${tailscale}/bin/tailscale --socket=${socket} serve --bg --yes --https=443 unix:/run/t3code-home.sock
+    '';
+  };
+
   # Ablo's tailnet PacketFilter allows all teammates' devices to reach every
   # port on samsung-ablo, and tailscaled's ts-input chain accepts all
   # tailscale0 traffic ahead of nixos-fw. Filter in mangle PREROUTING (which
