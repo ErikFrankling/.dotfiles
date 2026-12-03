@@ -331,7 +331,7 @@
       # the ssh agent holds both keys and would offer ed25519 first. A machine
       # without the key (the framework until it gets a copy) uses ed25519.
       # proxmox (OpenSSH 10.0) and k8s (9.6) cannot verify mldsa44-ed25519.
-      Match originalhost pc exec \"test -e ~/.ssh/id_mldsa44_ed25519\"
+      Match originalhost pc,nix-builder exec \"test -e ~/.ssh/id_mldsa44_ed25519\"
         IdentityFile ~/.ssh/id_mldsa44_ed25519
         IdentitiesOnly yes
       Host pc

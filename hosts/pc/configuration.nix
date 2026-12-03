@@ -72,7 +72,8 @@
   # homelab builder with Erik's key (the one authorized there).
   agentPriority = {
     enable = true;
-    remoteBuilder.sshKey = "/home/${username}/.ssh/id_ed25519";
+    # Post-quantum login key (mldsa44-ed25519); the builder runs OpenSSH 10.6.
+    remoteBuilder.sshKey = "/home/${username}/.ssh/id_mldsa44_ed25519";
   };
 
   imports = [
