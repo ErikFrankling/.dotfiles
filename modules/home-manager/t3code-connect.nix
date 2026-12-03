@@ -27,6 +27,12 @@ let
     T3CODE_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsudDMuY29kZXMk";
     T3CODE_CLERK_CLI_OAUTH_CLIENT_ID = "hzxSgY2cH10sDU2r";
     T3CODE_CLOUDFLARED_PATH = lib.getExe pkgs.cloudflared;
+    # Strict post-quantum TLS to Cloudflare's edge (X25519MLKEM768 only, no
+    # classic fallback; cloudflared's default only prefers it). T3 starts
+    # cloudflared with the server's environment (ManagedEndpointRuntime.ts),
+    # so this reaches it. Works on QUIC and on T3's HTTP/2 fallback: checked
+    # with cloudflared 2026.11.1 quick tunnels on 2026-12-03.
+    TUNNEL_POST_QUANTUM = "true";
   };
 in
 {
