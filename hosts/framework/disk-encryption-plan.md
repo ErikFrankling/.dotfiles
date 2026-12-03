@@ -77,10 +77,12 @@ there in plain text.
   (obsidian, Camera, sync, wallpapers) and outside the agent cleanup paths.
 - **Encryption:** every archive is streamed through `zstd` and `age` on the PC.
   It goes to **two recipients**, listed in `recipients.txt` in that folder:
-  1. The PC's `~/.ssh/id_ed25519.pub` (`SHA256:5s/kBwyrgmb4E4pNzm/lZzZAwQQ4ZlBko11c7xWAweI`).
-     This is the same key as the sops `primary` age key
-     (`age1jygscgy2…`), checked with `ssh-to-age` on 2026-11-12.
-  2. A dedicated recovery key from `age-keygen`. Its private half goes **into
+  1. The PC's post-quantum sops identity (`age1pq1cd2hd…`, the `*pq` key in
+     `.sops.yaml`; private half in `~/.config/sops/age/keys.txt`). Until
+     2026-12-03 this was the PC's `~/.ssh/id_ed25519`, now retired.
+  2. A dedicated post-quantum recovery key from `age-keygen -pq`.
+     Both recipients must be `age1pq1…`: age refuses to mix post-quantum and
+     classic X25519 recipients in one file (checked with age 1.3.2). Its private half goes **into
      1Password** (secure note "Framework backup 2026-11 age key") and is then
      deleted from disk. With it, the backups survive losing the PC as well.
      Creating it needs 1Password signed in; if that isn't possible, print the
@@ -145,7 +147,7 @@ includes agent task outputs such as `/tmp/claude-1000/`.
 ```sh
 ssh framework "sudo -n tar --create --file=- --directory=/ --numeric-owner --acls --xattrs --xattrs-include='*' --ignore-failed-read tmp var/tmp run/user/1000" \
   | zstd -T0 -q | age -R "$B/recipients.txt" > "$B/tmpfs.tar.zst.age"
-age -d -i ~/.ssh/id_ed25519 "$B/tmpfs.tar.zst.age" | zstd -dq | tar --list --file=- | wc -l   # > 0
+age -d -i ~/.config/sops/age/keys.txt "$B/tmpfs.tar.zst.age" | zstd -dq | tar --list --file=- | wc -l   # > 0
 ```
 
 This archive is a snapshot of directories that are still changing, so it is
@@ -155,11 +157,11 @@ checked by listing, not with `--compare`.
 
 ```sh
 umask 077
-age-keygen -o "$XDG_RUNTIME_DIR/fw-backup.key"          # tmpfs, never on disk
-{ cat ~/.ssh/id_ed25519.pub; age-keygen -y "$XDG_RUNTIME_DIR/fw-backup.key"; } > "$B/recipients.txt"
+age-keygen -pq -o "$XDG_RUNTIME_DIR/fw-backup.key"      # tmpfs, never on disk
+{ grep -o 'age1pq1[a-z0-9]*' ~/.dotfiles/.sops.yaml | head -1; age-keygen -y "$XDG_RUNTIME_DIR/fw-backup.key"; } > "$B/recipients.txt"
 echo canary | age -R "$B/recipients.txt" > "$B/canary.age"
 age -d -i "$XDG_RUNTIME_DIR/fw-backup.key" "$B/canary.age"   # prints canary: the recovery key decrypts
-age -d -i ~/.ssh/id_ed25519 "$B/canary.age"                  # prints canary: the PC key decrypts
+age -d -i ~/.config/sops/age/keys.txt "$B/canary.age"                  # prints canary: the PC key decrypts
 # Erik stores the key file's contents in 1Password, then:
 shred -u "$XDG_RUNTIME_DIR/fw-backup.key"
 ```
@@ -238,7 +240,7 @@ hours; Ethernet is faster.
 ### 2c. Restore checks (all must pass before 2d)
 
 ```sh
-dec() { age -d -i ~/.ssh/id_ed25519 "$B/$1" | zstd -dq; }
+dec() { age -d -i ~/.config/sops/age/keys.txt "$B/$1" | zstd -dq; }
 (cd "$B" && sha256sum -c SHA256SUMS)
 # 1. Byte-for-byte restore dry run against the read-only disk: no output, exit 0.
 dec root.tar.zst.age | ssh $F "tar --compare --file=- --directory=/mnt/root $TARC"
@@ -250,8 +252,8 @@ comm -23 "$B/disk.list" "$B/archive.list"                     # must print nothi
 comm -23 "$B/trace-files.txt" "$B/archive.list"               # traces from 1a, must print nothing
 # 3. The sops key inside the archive decrypts the Framework's secrets.
 K="$XDG_RUNTIME_DIR/fw-id"; umask 077
-dec root.tar.zst.age | tar --extract --file=- --to-stdout ./home/erikf/.ssh/id_ed25519 > "$K"
-env -u SOPS_AGE_KEY_FILE HOME=/nonexistent SOPS_AGE_KEY="$(nix shell nixpkgs#ssh-to-age -c ssh-to-age -private-key -i "$K")" \
+dec root.tar.zst.age | tar --extract --file=- --to-stdout ./var/lib/sops-nix/key.txt > "$K"   # the framework's sops identity since 2026-12-03
+env -u SOPS_AGE_KEY HOME=/nonexistent SOPS_AGE_KEY_FILE="$K" \
   sops -d ~/.dotfiles/hosts/framework/secrets/secrets.yaml >/dev/null && echo sops-ok   # HOME override: the PC's own key must not be the one that works
 shred -u "$K"
 ```
@@ -301,7 +303,7 @@ ssh $F 'shred -u /root/luks-header.img; cryptsetup close cryptroot; reboot'
 | Situation | What to do |
 |---|---|
 | Interrupted: power, crash or Ctrl-C | Boot the installer again, recreate `/root/fw.env` from `layout.txt`, then run `cryptsetup reencrypt --resume-only "$P"` and continue 2e from `sgdisk`. |
-| LUKS header damaged, data intact | `age -d -i ~/.ssh/id_ed25519 "$B/luks-header.img.age" \| ssh $F 'cat > /root/h.img'`, then `cryptsetup luksHeaderRestore "$P" --header-backup-file /root/h.img`. This only works if 2e got as far as the header backup. |
+| LUKS header damaged, data intact | `age -d -i ~/.config/sops/age/keys.txt "$B/luks-header.img.age" \| ssh $F 'cat > /root/h.img'`, then `cryptsetup luksHeaderRestore "$P" --header-backup-file /root/h.img`. This only works if 2e got as far as the header backup. |
 | Not resumable, or the data is unreadable | Full restore (below). |
 
 **Full restore** (option B). It writes over the partition, so only do it after
@@ -319,9 +321,9 @@ cryptsetup open /dev/disk/by-partlabel/framework-luks cryptroot
 # Agent, from the PC:
 ssh $F '. /root/fw.env; mkfs.ext4 -b "$BS" -U 26b10d70-1758-43e3-bde9-c81069b159df /dev/mapper/cryptroot
 mkdir -p /mnt/root && mount /dev/mapper/cryptroot /mnt/root'
-age -d -i ~/.ssh/id_ed25519 "$B/root.tar.zst.age" | zstd -dq \
+age -d -i ~/.config/sops/age/keys.txt "$B/root.tar.zst.age" | zstd -dq \
   | ssh $F "tar --extract --file=- --directory=/mnt/root $TARC --same-permissions --same-owner"
-age -d -i ~/.ssh/id_ed25519 "$B/root.tar.zst.age" | zstd -dq \
+age -d -i ~/.config/sops/age/keys.txt "$B/root.tar.zst.age" | zstd -dq \
   | ssh $F "tar --compare --file=- --directory=/mnt/root $TARC"      # must be silent
 # The ESP is never written by this plan. Only if it is damaged:
 #   ssh $F '. /root/fw.env; mkfs.vfat -F 32 -i 9FF57734 "$ESP"'
@@ -420,6 +422,13 @@ nixos-install --root /mnt/root --no-root-passwd --no-channel-copy \
   `HOME` pointing elsewhere and no key given, sops fails, so the check does
   test the restored key.
 - The PC's SSH key is the sops `primary` age key.
+- 2026-12-03 (post-quantum move): the archives now go to two `age1pq1…`
+  recipients (`age-keygen -pq`); a canary to the `.sops.yaml` `*pq` recipient
+  plus a fresh `-pq` key decrypts with either identity, and age refuses a
+  post-quantum and an X25519 recipient together. The 2c check now reads the
+  framework's `/var/lib/sops-nix/key.txt` with `SOPS_AGE_KEY_FILE`; that form
+  decrypts `hosts/framework/secrets/secrets.yaml` with the PC's PQ identity,
+  and sops fails without a key.
 - Not tested anywhere: the Framework's own layout, block size, sudo, `tar`,
   `cryptsetup` and `resize2fs` on that disk, and the installer image on that
   hardware. Steps 0 and 2a are the gates for these.
