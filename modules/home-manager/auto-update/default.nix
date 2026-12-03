@@ -25,9 +25,10 @@ let
   checkDir = "${home}/.local/state/systems-check";
   # Repair sessions started by health-watch, with clones of their own.
   incidentDir = "${home}/.local/state/health-watch";
-  # Gatus on the k3s node's host network; straight to it, not through
-  # Traefik, so a broken ingress is reported rather than hidden.
-  gatusApi = "http://192.168.50.100:18080/api/v1/endpoints/statuses";
+  # Gatus through its lan-only Traefik route (PQ TLS), not plain HTTP to the
+  # node's :18080 (2026-12-03). A broken ingress is still not hidden: the API
+  # then fails and health-watch reports `monitor/gatus`.
+  gatusApi = "https://health.erikfrankling.duckdns.org/api/v1/endpoints/statuses";
   # Firing, unsilenced alerts (homelab repo, docs/observability.md).
   alertmanagerApi = "https://alertmanager.erikfrankling.duckdns.org/api/v2/alerts?active=true&silenced=false&inhibited=false";
   cacheUrl = "https://nix-cache.erikfrankling.duckdns.org";

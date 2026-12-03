@@ -117,7 +117,7 @@ every two minutes:
 - **Gatus** on the homelab checks every minute or two that what Erik uses
   actually works, including from his phone through the tailnet (homelab
   repo, `kubernetes/homelab/config/gatus/config.yaml`; results at
-  `http://192.168.50.100:18080`). Keys look like `phone/t3code`, `lan/proxmox`.
+  `https://health.erikfrankling.duckdns.org`). Keys look like `phone/t3code`, `lan/proxmox`.
 - **Alertmanager** on the homelab holds the alerts from Prometheus and Loki
   rules (homelab repo, `docs/observability.md` says where the rule files
   are): failed CronJobs,
@@ -171,7 +171,7 @@ Where to look:
    the fix is clear and small, otherwise stop that job from failing
    repeatedly only if it is clearly abandoned, and say what you did.
 4. Verify against the original signal: the same Gatus check must pass again
-   (`curl -s http://192.168.50.100:18080/api/v1/endpoints/statuses | jq`),
+   (`curl -s https://health.erikfrankling.duckdns.org/api/v1/endpoints/statuses | jq`),
    or the same alert must stop firing (Alertmanager, above; allow the rule's
    `for:` and a scrape interval). Not a different check you chose.
    `health-watch --dry-run` shows what the watcher sees now.
