@@ -372,7 +372,10 @@
     # The pc's post-quantum host key (OpenSSH 10.6 mldsa44-ed25519). With
     # HostKeyAlgorithms ^ssh-mldsa44-ed25519 on Host pc, ssh checks this one.
     knownHosts.pc-pq = {
-      hostNames = [ "pc" "192.168.50.232" ];
+      hostNames = [
+        "pc"
+        "192.168.50.232"
+      ];
       publicKey = "ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVArHtR9MJ1ZcGhZ9JrtoLH7x5UuKNm/0EtTo6uVX8WqYLQQNlqoNBBu6RJYzfkG1XTV7H8wMzxTV6Jvl8tqN5ZFVhE/H7GKUixHC7SUCjZvuN16xGObakL/wlf/Ls+peLbJFSv+LM8mw3wUjHhAtrAatsiOAnFINcjFnlVqiwJko9h+08pAZDu5jZFuCKsJ/+65yqUCSzJJoMvCnOi0wi9NhOsXExCYu4nY6GEgPjma9VHNJBD9xNFqLJgs6mNA76IaiJfCNnE38K+koujzNQEO5kJNFFbaJLO5RVkENJ4qx/crq4xwcAWTXeohwxupEtArTOuFFgy6jq1qAA2q4hrGqr+pCdcPXgneEBgmY5AeLGV6JxaHuWuT7pxLAMRPvTB215T2YRplbIuL4UxE4dq2grHfdHsHC+e3evWyQzCkZQDYjvNXNbb8SpfWDRBH2A+H+XrZgkHwc0DhLMrRMXKbW/wAah/Y+QQV1hSNnVcYrBpJ5cOlKqlACVZewjMg4vnhkczPmokuuQAy44G346+6kTsiP6KLSXgepivBQGQTYRcDOsggwjo2jAvqzjMGqlSAcWr36VeHATv2BA5/Kyk8k4hnsjaTjvHhoQMUj54vQkMigO9BAgSxU3J04n0xENSWuFyIPGb/KexmNOlN+vjMOvdi/4flkJ7SA8V0/MpFZIWQMrQukh+3urROhoLhdg+ks+8MNrYWqCskFnlRhSa4+G1weyneueD3DIs7J/+ug3cBSsFLRCGcMl5B9fAPxL4O6BKw7sXn9yUTeD6ieXOu3PHn8ZqNnXgo9Bq6Vi3SuF8As1fCYutTC3psWRIyi+iL3ouDsGOJV5XfQo7hPvMGY9nbEvS85qkwXtFuR+qeWOUyEXFBkcFHGjth2L0ENxXICmxhJQFV3H9C30TeHNY1es03cyEDERvn8T2sxp76t2IIVuanrqs7u+5g5/dcpZjPe/63sgEDIDJ72vjHy2Kk0K/Od7xFNMfeQN5hqTv7NEY7rTZhJSRk6hm+uoDxqXCF48o7hifS1S56Wh7XjDK4BwgxUxTEkef+JZKAh2f8g4i1YOcpuuQxzCrjag+E481m+qGt7+iOy6001IerbsCD9PvfeZBbt3h0o0WmZjIpelIcNlGrgI31l/BWRPGak77VQokc0t5beRAK+XlKvTnjqk2477MvWvKFJ9pDz+8FTsxg5c1HcyLM9Ok3DSOWTRA2zelDe/vnbiHWfQK+mW70MOjRCAUrGwNrF5oWGsFX9Z1DpY5PbjMl4VXUBdXUf99WF9dcG4Il4QIoQzUnpul0EV68h+hpvLNwEm08dDCx5AtoyhY0FGZ9XfZhgKrA5nNTFhFUCwDsVY7qcLdYKwaf13bqaW+ZtWm3qGJAyEAZli34pioCzUbZXQEH2gWVZdr76eTKLX+SlX0ib3bLOr3+8IhmGm9QRYOx/LjskMEFZhJHyRdD9h8PE+13/DcOJT2BXutC/W37iTYB3tWkiPiuP9bggVEaJRnKXqLixMwzrJIHGtSYXeg4z98rX00karJv6ctB1L+UTcYbCTwDiV+FkTbo5gtoN0e8GjDk4kCeVwPyYOIIU3V1NQm+WfRfIlUqX9+91ibmnVFJuCQd5INWPpqAgPX6TBjCLl1xgwfpZD6ZiLvC1jKx4aHM5s61SGcWSwC9I3vSFJ/GI6aWjZWYb1TrMGcBOkEjdP9ib7C1h6jAgbAq/yHkfZE+6ULgDEPsbzDy9VaWpaJROrETxY9HuUYSlpkmvMYeU6JdpP2VnBu2sj72PhETyvntvN5puk+";
     };
     # Generated before install and placed by nixos-anywhere (hosts/samsung-ablo/README.md).
