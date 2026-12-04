@@ -2,7 +2,8 @@
 # over Bluetooth from this PC (Erik, 2026-12-03: "It's a bluetooth JBL
 # speaker", "The pc can connect to it").
 #
-# - MPD plays the alarm sound (see services.mpd below).
+# - MPD plays the alarm sound (see services.mpd below): the beep from the
+#   homelab, or a song file in ~/.local/share/wake-alarm.
 # - go-librespot (off, see below) was a Spotify Connect speaker named "Wake alarm" that plays
 #   on the JBL. The wake service on the homelab drives its HTTP API (:3678):
 #   play the song, repeat it, full volume. It logs in once when Erik picks
@@ -105,10 +106,15 @@ in
   # (hosts/pc/configuration.nix).
   services.mpd = {
     enable = true;
-    musicDirectory = "${config.xdg.dataHome}/wake-alarm"; # unused: it plays URLs
+    # Alarm songs Erik picks (2026-12-04: "Wake Me Up", downloaded for his own
+    # use): the wake service's sound setting names a file here, and it never
+    # leaves the PC. Not in this repo (public).
+    musicDirectory = "${config.xdg.dataHome}/wake-alarm";
     network.listenAddress = "any";
     network.port = 6600;
     extraConfig = ''
+      auto_update "yes"
+
       audio_output {
         type        "pulse"
         name        "JBL"
