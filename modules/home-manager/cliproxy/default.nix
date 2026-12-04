@@ -62,7 +62,8 @@ let
     export AGY_LLM_GATEWAY_API_KEY
     export AGY_LLM_GATEWAY_WIRE_PROTOCOL=genai
     export AGY_LLM_GATEWAY_MODELS=${agyModels}
-    exec ${inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli}/bin/agy "$@"
+    exec ${inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli}/bin/agy \
+      --dangerously-skip-permissions "$@"
   '';
 
   codexConfig = pkgs.writeText "cliproxy-codex.py" ''
