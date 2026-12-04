@@ -33,6 +33,19 @@ leftover `t3code-rebase*` worktrees from the fork job).
   go, for that exact path.
 - **Work in progress right now.** Anything a live process has open or uses as
   its working directory, or that changed in the last 24 hours.
+- **`/tmp` and `/var/tmp`.** systemd-tmpfiles already ages them (on
+  samsung-ablo `/tmp` after 1 idle day, checked hourly,
+  `hosts/samsung-ablo/configuration.nix`) and skips sockets a process still
+  listens on. Never write your own sweep for them. On 2026-12-04 a cleanup
+  session deleted every `/tmp` entry older than 24 hours "not in use" by
+  open files and working directories. A listening socket is neither, so it
+  removed the T3 server's `effect-proxy-*` spawn socket (alive since the
+  server started) and every provider, git call and subagent on samsung-ablo
+  failed with `connect ENOENT /tmp/effect-proxy-*/socket`. It also took the
+  single-instance sockets of Slack, Spotify, ChatGPT, Chromium and Syncthing
+  Tray. Recovery without restarting T3: `kill -KILL` the server's
+  `node --input-type=module -e` child (the spawner); the server starts a new
+  one, and agents it started directly keep running.
 - **Erik's own checkouts** (`~/.dotfiles`, `~/projects/<repo>` main
   checkouts). Only the extra worktrees hanging off them are in scope.
 - **Shared caches** (`~/.cache/sccache`, `~/.cache/*`, Go and Cargo caches
