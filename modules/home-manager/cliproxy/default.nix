@@ -43,15 +43,15 @@ let
     "gemini-4-hydrogen-low"
     "gemini-4-hydrogen-medium"
     "gemini-4-hydrogen-xhigh"
-    "gemini-4-argon-high"
-    "gemini-4-argon-low"
-    "gemini-4-argon-medium"
+    # 2026-12-04: the hub answers "unknown provider" for every gemini-4-argon
+    # and gemini-3.8-flash name (Argon is only on opencode/gemini-4-argon now;
+    # 3.8 Flash only as -tiered), so agy offered models that always failed.
+    # "gemini-4-argon-high" "gemini-4-argon-low" "gemini-4-argon-medium"
+    # "gemini-3.8-flash-high" "gemini-3.8-flash-low" "gemini-3.8-flash-medium"
     "gemini-4-carbon-medium"
     "gemini-4-carbon-low"
     "gemini-4-carbon-high"
-    "gemini-3.8-flash-high"
-    "gemini-3.8-flash-low"
-    "gemini-3.8-flash-medium"
+    "gemini-3.8-flash-tiered"
     "gemini-3-flash"
     "gemini-3.5-flash-lite"
     "gemini-3.1-flash-lite"
