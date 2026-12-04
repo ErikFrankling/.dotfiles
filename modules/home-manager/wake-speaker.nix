@@ -32,7 +32,7 @@ let
     runtimeInputs = [
       pkgs.bluez
       pkgs.pipewire
-      pkgs.pulseaudio # pactl: set the JBL sink volume by name
+      pkgs.pulseaudio # pactl: unmute the JBL sink by name
       pkgs.util-linux # rfkill
       pkgs.coreutils
       pkgs.gnugrep
@@ -40,8 +40,10 @@ let
     text = ''
       while true; do
         if bluetoothctl info ${jbl} | grep -q "Connected: yes"; then
-          # Full volume on the PC side; the alarm sets the song's own volume.
-          pactl set-sink-volume ${sink} 100% || true
+          # Not muted. The volume is left alone (Erik, 2026-12-04: forcing it to
+          # 100% made the alarm so loud the neighbours would mind): the JBL's
+          # own buttons set the loudest it gets, the alarm's Volume setting
+          # the share of that.
           pactl set-sink-mute ${sink} 0 || true
           # Plays on the JBL only; never falls back to the PC's own output.
           pw-play --target ${sink} -P '{ node.dont-fallback = true node.dont-reconnect = true }' ${tone} || sleep 5
