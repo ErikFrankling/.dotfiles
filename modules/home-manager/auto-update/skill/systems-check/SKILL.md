@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-05 07:15 (health-watch) — `alert/SystemdUnitFailed/pc/opencode-web` (since 05:04Z): opencode 2.4.4 `serve` rejects `--mdns` ("Unrecognized flag"), unit crash-looped (counter 750+). Fix f98625ab (ai.nix: drop `--mdns`), rebuilt; unit active, :4096 answers 200.
+
 - 2026-12-04 13:45 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo/samsung-ablo/integrations/unix` (since 12:25Z): `/` 12.2% free in Prometheus (laptop reporting). Same blocker as 12-02 08:25 and 12-03 06:25, re-checked once with no new evidence: `ssh samsung-ablo` banner timeout, `samsung-ablo-home.tail017bd6.ts.net` port 22 refused; df/du not possible from the pc, nothing changed. Needs a look on the laptop itself. Housekeeping: own clone clean, no `result` links; other job clones left (not mine).
 
 - 2026-12-05 01:40 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 00:11Z; `DiskAlmostFull` samsung-ablo since 12-04 23:26Z also firing): same laptop and blocker as 12-02/12-03. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
