@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-06 00:05 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 12-05 10:18Z; `DiskAlmostFull` since 09:33Z also firing): same laptop and blocker as 12-02..12-05. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-05 10:50 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 6.0% free, since 09:33Z; `DiskFillingUp` also firing): same laptop and blocker as 12-02..12-05 (ssh banner timeout; T3 link and port 22 unreachable). One re-check, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-05 07:55 (health-watch) — `alert/SystemdUnitFailed/pc/wayvnc-left` (since 12-02 06:20Z) plus `DiskFillingUp`/`DiskAlmostFull` on pc (`/` 91%, 168G free), k8s (`/` 86%, 102G free) and samsung-ablo (2.3% free): no new evidence versus 12-02/12-03/12-05 entries. Monitors DP-3/HDMI-A-1 still absent (only AGENT-1), so wayvnc crash-loops until they return; laptop ssh banner timeout, its disk unmeasurable from the pc; pc/k8s owners unchanged, nothing safe to delete. No repair. Housekeeping: own clone clean, no `result` links; 123 extra worktrees (T3/wasm-box) left, live or unfinished per earlier sweeps.
