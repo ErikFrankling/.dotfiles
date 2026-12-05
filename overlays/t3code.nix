@@ -39,7 +39,7 @@ in
                 ;
               pnpm = otherPkgs.pkgsMaster.pnpm_12;
               fetcherVersion = 4;
-              hash = "sha256-UrvWAa/q0buowofKwg1y7jUyfDTWlfwnD4aEQKU4iZA=";
+              hash = "sha256-3+pvKjQJqK6UP+Ur/SVR4ntor+7cYLTOq3NZDDjhwjA=";
             };
 
             # node-pty ships a prebuilt pty.node that needs libstdc++ but has no
