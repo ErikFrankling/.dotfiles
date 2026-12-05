@@ -514,7 +514,7 @@ in
         "0.0.0.0"
         "--port"
         "4096"
-        "--mdns"
+        # "--mdns" removed: opencode 2.x `serve` rejects it ("Unrecognized flag"), crash-looped the unit.
       ];
     };
 
