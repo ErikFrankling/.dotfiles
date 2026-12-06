@@ -21,7 +21,7 @@ in
         # nixpkgs_master now builds with Node 26 and pnpm 12 itself, so no nodejs override.
         t3codeBase.passthru.unwrapped.overrideAttrs (
           finalAttrs: oldAttrs: {
-            version = "0.1.14";
+            version = "0.1.15";
             src = inputs.t3code-src;
             # Thread config must extend, not replace, the harness's MCP overrides.
             # The fork carries this fix itself now (dotted "mcp_servers.t3-code" key),
@@ -29,6 +29,13 @@ in
             # patches = (oldAttrs.patches or [ ]) ++ [ ./t3code-preserve-mcp.patch ];
             patches = oldAttrs.patches or [ ];
             # Upstream postPatch now copies the SPDX license data itself.
+            # Upstream v0.1.15 already binds the dev web server to 127.0.0.1, so
+            # nixpkgs' vite.config.ts substitution matches nothing and fails the build.
+            postPatch =
+              builtins.replaceStrings
+                [ "--replace-fail 'const host = explicitHost || \"localhost\";'" ]
+                [ "--replace-quiet 'const host = explicitHost || \"localhost\";'" ]
+                (oldAttrs.postPatch or "");
             # Upstream nightlies move past the nixpkgs release, so the lock differs.
             pnpmDeps = otherPkgs.pkgsMaster.fetchPnpmDeps {
               inherit (finalAttrs)
@@ -39,7 +46,7 @@ in
                 ;
               pnpm = otherPkgs.pkgsMaster.pnpm_12;
               fetcherVersion = 4;
-              hash = "sha256-3+pvKjQJqK6UP+Ur/SVR4ntor+7cYLTOq3NZDDjhwjA=";
+              hash = "sha256-Uh4XtyoGhBiFbuJQJ2xHgKdsnrZ3QixDQtLJqWfKLl4=";
             };
 
             # node-pty ships a prebuilt pty.node that needs libstdc++ but has no
