@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-06 14:35 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 2.63% free, critical, since 13:19Z): same laptop and blocker as 12-02..12-06. One re-check: `ssh samsung-ablo` banner timeout, `samsung-ablo-home.tail017bd6.ts.net` port 22 refused, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (it is nearly full, so Erik should free space there). Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-06 06:55 (health-watch) — `alert/SystemdUnitFailed/pc/agent-input-plugin` (since 05:08Z): same as 11-25 and 12-04; the unit reruns after each activation and exits 1 "A different computer-use plugin is loaded; restart Hyprland to replace it" (computer-use-guard and agent-windows both listed in `hyprctl plugin list`, agent seat works). Only Erik may restart the compositor; clears after his next Hyprland restart. No repair. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-06 00:05 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 12-05 10:18Z; `DiskAlmostFull` since 09:33Z also firing): same laptop and blocker as 12-02..12-05. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
