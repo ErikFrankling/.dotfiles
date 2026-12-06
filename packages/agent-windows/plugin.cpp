@@ -16,7 +16,14 @@
 // socket as `agentwindowescape`; agent-desktop watch-focus notifies him.
 //
 // AGENT-1 always shows `agent`; see keepAgentShown for what switched it away.
+//
+// Windows on AGENT-1 keep getting frame callbacks while the session is locked;
+// see keepAgentSeatPresenting.
 #include <hyprland/src/animation/WorkspaceAnimationController.hpp>
+#include <hyprland/src/desktop/state/WindowState.hpp>
+#include <hyprland/src/managers/SessionLockManager.hpp>
+#include <hyprland/src/managers/eventLoop/EventLoopTimer.hpp>
+#include <hyprland/src/protocols/types/SurfaceState.hpp>
 #include <hyprland/src/layout/LayoutManager.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
 #include <hyprland/src/state/WorkspaceState.hpp>
@@ -83,6 +90,7 @@ struct PluginState {
   std::vector<CHyprSignalListener> listeners;
   unsigned long execCount = 0;
   std::filesystem::path log;
+  SP<CEventLoopTimer> lockedFrames;
 };
 
 PluginState *state = nullptr;
@@ -263,6 +271,36 @@ void keepAgentShownLater() {
   });
 }
 
+// While the session is locked Hyprland draws only the lock surfaces and sends no
+// frame callbacks to any window, AGENT-1's included, so the agent Chromium stops
+// producing frames: CDP screenshots hang until someone unlocks the laptop
+// (samsung-ablo, 2026-12-06; screen-lock.nix locks it after 5 idle minutes).
+// This gives windows on AGENT-1 what Hyprland's render_unfocused timer gives
+// hidden windows (Renderer.cpp): release the queued commit and send the frame
+// done, at 15 fps. Nothing is drawn: Erik's screen shows the lock, and so does
+// AGENT-1. misc:session_lock_xray would also do it, but it keeps every monitor's
+// workspace rendering under the lock, his desktop showing until hyprlock draws.
+constexpr auto LOCKED_FRAME_INTERVAL = std::chrono::milliseconds(1000 / 15);
+
+void presentAgentSeat() {
+  for (const auto &window : Desktop::windowState()->windows()) {
+    if (!window->mapped() || !window->m_monitor || window->m_monitor->m_name != "AGENT-1" || !window->wlSurface() || !window->wlSurface()->resource())
+      continue;
+    const auto monitor = window->m_monitor.lock();
+    window->wlSurface()->resource()->breadthfirst(
+        [](SP<CWLSurfaceResource> surface, const Vector2D &, void *data) {
+          surface->m_stateQueue.unlockFirst(LOCK_REASON_FENCE | LOCK_REASON_FIFO | LOCK_REASON_TIMER);
+          surface->presentFeedback(Time::steadyNow(), *static_cast<PHLMONITOR *>(data), true);
+        },
+        const_cast<PHLMONITOR *>(&monitor));
+  }
+}
+
+void keepAgentSeatPresenting() {
+  if (state && g_pSessionLockManager->isSessionLocked())
+    state->lockedFrames->updateTimeout(LOCKED_FRAME_INTERVAL);
+}
+
 CFunctionHook *hookOnly(HANDLE handle, const std::string &symbol, void *destination) {
   const auto found = HyprlandAPI::findFunctionsByName(handle, symbol);
   if (found.size() != 1)
@@ -303,6 +341,19 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
   state->listeners.emplace_back(bus.workspace.moveToMonitor.listen([](PHLWORKSPACE, PHLMONITOR) { keepAgentShownLater(); }));
   state->listeners.emplace_back(bus.monitor.added.listen([](PHLMONITOR) { keepAgentShownLater(); }));
 
+  state->lockedFrames = makeShared<CEventLoopTimer>(
+      std::nullopt,
+      [](SP<CEventLoopTimer>, void *) {
+        if (!state || !g_pSessionLockManager->isSessionLocked())
+          return;  // not re-armed: the next lock arms it again
+        presentAgentSeat();
+        keepAgentSeatPresenting();
+      },
+      nullptr);
+  g_pEventLoopManager->addTimer(state->lockedFrames);
+  state->listeners.emplace_back(g_pSessionLockManager->m_events.lock.listen([] { keepAgentSeatPresenting(); }));
+  keepAgentSeatPresenting();  // loaded while locked
+
   state->clientCreated.notify = onClientCreated;
   wl_display_add_client_created_listener(g_pCompositor->m_wlDisplay, &state->clientCreated);
 
@@ -316,6 +367,7 @@ APICALL EXPORT void PLUGIN_EXIT() {
     delete entry;
   }
   state->listeners.clear();
+  g_pEventLoopManager->removeTimer(state->lockedFrames);
   if (state->spawnHook)
     HyprlandAPI::removeFunctionHook(PHANDLE, state->spawnHook);
   if (state->dispatchHook)
