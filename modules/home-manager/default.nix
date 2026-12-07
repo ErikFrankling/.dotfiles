@@ -8,6 +8,24 @@
   ...
 }:
 
+let
+  # Vercel CLI: nixpkgs removed nodePackages.vercel (2026-03); repack the
+  # official standalone Linux x64 binary and run it through the host's nix-ld.
+  vercel = pkgs.stdenvNoCC.mkDerivation {
+    pname = "vercel-cli";
+    version = "68.6.0";
+    src = pkgs.fetchurl {
+      url = "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.6.0.tgz";
+      hash = "sha512-ogm93LedFIhHhMsi+3SPUYXsZtEqtSAsg48tzaFy4OEDedY1IW0j0WjTo+eKURKGbHz4RdRTTAzYC6mvQe20KA==";
+    };
+    installPhase = ''
+      mkdir -p $out/bin
+      install -m755 bin/vercel $out/bin/vercel
+      ln -s vercel $out/bin/vc
+    '';
+    dontFixup = true;
+  };
+in
 {
   imports = [
     # ./nixvim
@@ -80,6 +98,8 @@
     kubectl
     # Google Cloud's CLI (`gcloud`, `gsutil`, `bq`); its login lives in ~/.config/gcloud.
     google-cloud-sdk
+    # Vercel's CLI (`vercel`, `vc`); its login lives in ~/.local/share/com.vercel.cli.
+    vercel
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
