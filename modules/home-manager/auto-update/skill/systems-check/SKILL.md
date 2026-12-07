@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-07 03:50 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 02:23Z): same laptop and blocker as 12-02..12-06. Prometheus shows 19.6% free (warning only, borderline); one re-check, `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no `result` links; ~110 extra T3/wasm-box worktrees left, live or unfinished per earlier sweeps.
+
 - 2026-12-06 14:35 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 2.63% free, critical, since 13:19Z): same laptop and blocker as 12-02..12-06. One re-check: `ssh samsung-ablo` banner timeout, `samsung-ablo-home.tail017bd6.ts.net` port 22 refused, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (it is nearly full, so Erik should free space there). Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-06 15:35 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 14:04Z; `DiskAlmostFull` since 13:19Z also firing): same laptop and blocker as 12-02..12-06. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
