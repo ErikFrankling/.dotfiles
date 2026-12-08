@@ -113,7 +113,10 @@ let
       fi
       echo "release of erik/main at $(git rev-parse --short HEAD)"
       [ -n "$PREBUILT_APK" ] || unset PREBUILT_APK
-      tools="$(nix build --no-link --print-out-paths nixpkgs#gh)/bin:$(nix build --no-link --print-out-paths nixpkgs#unzip)/bin"
+      # Rooted in the staging dir: the worker's store sits near min-free and
+      # garbage-collects while `nix develop` builds the SDK, and an unrooted gh
+      # vanished mid-release on 2026-12-08 ("gh: command not found").
+      tools="$(nix build --out-link ../gh-root --print-out-paths nixpkgs#gh)/bin:$(nix build --out-link ../unzip-root --print-out-paths nixpkgs#unzip)/bin"
       # Gradle inside the worker's 10 GB job cap: two workers, no Kotlin daemon.
       export OUT="$PWD/../out" GRADLE_ARGS="--max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx3g"
       nix develop .#android -c bash -c "export PATH=\"\$PATH:$tools\"
