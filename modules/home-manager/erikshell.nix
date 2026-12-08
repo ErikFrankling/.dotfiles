@@ -169,6 +169,18 @@ in
         After = lib.mkForce [ "hyprland-session.target" ];
         PartOf = lib.mkForce [ "hyprland-session.target" ];
         StartLimitIntervalSec = 0;
+        # Quickshell's DesktopEntries scans $XDG_DATA_DIRS at startup and watches
+        # the resolved directory inodes (immutable /nix/store paths), so a Home
+        # Manager profile swap that adds or removes an app isn't picked up until
+        # erikshell restarts. KillMode = "process" leaves running apps untouched.
+        X-Restart-Triggers = [
+          (pkgs.writeText "erikshell-apps" (
+            builtins.toJSON {
+              desktopEntries = builtins.attrNames config.xdg.desktopEntries;
+              packages = map (p: p.pname or p.name or "") config.home.packages;
+            }
+          ))
+        ];
       };
       Install.WantedBy = lib.mkForce [ "hyprland-session.target" ];
 

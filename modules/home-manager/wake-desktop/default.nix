@@ -70,11 +70,15 @@ in
 
   xdg.desktopEntries.wake-alarm = {
     name = "Wake-up Alarm";
+    genericName = "Alarm Clock";
     comment = "Solve the morning math challenge to stop the wake-up alarm";
-    exec = "${wakeAlarm}/bin/wake-alarm";
+    exec = "wake-alarm";
     icon = "alarm-symbolic";
     terminal = false;
     categories = [ "Utility" ];
+    settings = {
+      StartupWMClass = "wake-alarm";
+    };
   };
 
   systemd.user.services.wake-alarm-watcher = {
