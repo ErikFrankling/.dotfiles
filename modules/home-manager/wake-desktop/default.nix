@@ -18,6 +18,9 @@ let
     name = "wake-alarm";
     runtimeInputs = [ pkgs.electron ];
     text = ''
+      # Parent Electron apps (e.g. T3 Code / VS Code terminals) may export this,
+      # which forces Electron into plain Node mode and rejects Chromium flags.
+      unset ELECTRON_RUN_AS_NODE
       export WAKE_URL="''${WAKE_URL:-${wakeUrl}}"
       export WAKE_TOKEN_FILE="''${WAKE_TOKEN_FILE:-${tokenPath}}"
       exec electron \
