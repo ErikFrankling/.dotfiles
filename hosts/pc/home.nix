@@ -212,6 +212,7 @@ in
     ../../modules/home-manager/speak # the personal agent may talk out loud on the PC speakers
     ../../modules/home-manager/calendar # calendar-next + meeting reminders spoken on the PC speakers
     ../../modules/home-manager/wake-speaker.nix # the wake-up alarm plays on the JBL through this PC
+    ../../modules/home-manager/wake-desktop # PC desktop app for solving wake-up alarm math challenges
     inputs.time.homeManagerModules.agent-v2
     # ../../modules/home-manager/noctalia.nix
   ];

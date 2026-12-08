@@ -1,0 +1,6 @@
+{
+  "name": "wake-alarm",
+  "version": "1.0.0",
+  "description": "PC desktop app for solving Wake-up Alarm math challenges",
+  "main": "main.js"
+}

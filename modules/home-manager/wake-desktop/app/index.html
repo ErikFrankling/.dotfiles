@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>Wake-up Alarm</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111318;
+    --card: #1b1e26;
+    --card-2: #151821;
+    --line: #2b2f3a;
+    --text: #eceef3;
+    --dim: #9aa0ad;
+    --accent: #ffb020;
+    --red: #ff4d4d;
+    --green: #3ecf8e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  main {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #232836;
+    color: var(--dim);
+  }
+  .badge.ring { background: #3f1417; color: var(--red); }
+  .badge.checkin { background: #382a0e; color: var(--accent); }
+  .badge.awake { background: #102b20; color: var(--green); }
+  .next-label { font-size: 14px; color: var(--dim); }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  section.ring {
+    border-color: var(--red);
+    box-shadow: 0 0 0 2px var(--red) inset;
+    animation: pulse 1s infinite alternate;
+  }
+  section.checkin {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent) inset;
+  }
+  section.awake {
+    border-color: var(--green);
+    box-shadow: 0 0 0 1px var(--green) inset;
+  }
+  @keyframes pulse { to { background: #361417; } }
+  h2 {
+    font-size: 13px;
+    color: var(--dim);
+    font-weight: 700;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .big { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .dim { color: var(--dim); }
+  .question {
+    font-size: 56px;
+    font-weight: 800;
+    text-align: center;
+    margin: 18px 0 18px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+  }
+  form.answer {
+    display: flex;
+    gap: 10px;
+  }
+  input, button {
+    font: inherit;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  input {
+    color: var(--text);
+    background: #0d0f14;
+    border: 2px solid var(--line);
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  form.answer input {
+    flex: 1;
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    background: var(--accent);
+    color: #1a1300;
+    border: 0;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.06); }
+  button.ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+    font-weight: 600;
+  }
+  button.danger {
+    background: #3a1719;
+    color: #ff9a9a;
+    border: 1px solid #6b262a;
+    font-weight: 700;
+  }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .buttons { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .buttons button { flex: 1; min-width: 150px; }
+  .msg {
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-top: 14px;
+    background: #2a2210;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .msg.bad { background: #2d1417; color: var(--red); }
+  .msg.good { background: #10261d; color: var(--green); }
+  .countdown {
+    font-size: 44px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin: 12px 0 4px;
+    color: var(--green);
+  }
+  .progress {
+    height: 8px;
+    border-radius: 99px;
+    background: #0d0f14;
+    overflow: hidden;
+    margin: 12px 0 6px;
+  }
+  .progress > div {
+    height: 100%;
+    background: var(--green);
+    transition: width .3s ease;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .ok { background: #10261d; color: var(--green); }
+  .no { background: #2b1416; color: var(--red); }
+  .emergency-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+  }
+  .emergency-box form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .emergency-box input { flex: 1; font-size: 16px; padding: 10px 12px; }
+  .emergency-box button { padding: 10px 14px; }
+  ul { margin: 8px 0 0; padding-left: 20px; }
+  .hist div { display: flex; gap: 10px; padding: 4px 0; font-size: 14px; border-top: 1px solid #222630; }
+  .hist div:first-of-type { border-top: 0; }
+  .hist span:first-child { color: var(--dim); font-variant-numeric: tabular-nums; min-width: 44px; }
+  .foot { font-size: 13px; color: var(--dim); text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>Wake-up Alarm <span class="badge">PC</span></h1>
+    <span class="next-label">Connecting...</span>
+  </header>
+  <section>
+    <div class="dim">Connecting to wake service...</div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+let state = null;
+let hasToken = true;
+let baseUrl = "";
+let netError = null;
+let feedback = null; // { kind: "good" | "bad" | "warn", text: string }
+let showEmergency = false;
+let lastRenderKey = null;
+let lastSpellKey = null;
+let submitting = false;
+
+function left(iso) {
+  if (!iso) return "";
+  const s = Math.max(0, Math.round((new Date(iso) - Date.now()) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function renderKey(d) {
+  const r = d?.run;
+  return JSON.stringify({
+    netError,
+    hasToken,
+    showEmergency,
+    feedback,
+    next: d?.next?.text ?? null,
+    ready: d?.readiness ?? null,
+    lights: d?.lightsNow ?? null,
+    history: (d?.history ?? []).slice(0, 6),
+    run: r ? {
+      test: r.test,
+      phase: r.phase,
+      question: r.question,
+      done: r.done,
+      checkins: r.checkins,
+      nextCheckinAt: r.nextCheckinAt,
+      deadlineAt: r.deadlineAt,
+    } : null,
+  });
+}
+
+function render(force = false) {
+  const key = renderKey(state);
+  if (!force && key === lastRenderKey) return;
+
+  // Preserve current input value if the question itself did not change.
+  const prevAnsEl = $("#answer-input");
+  const prevQuestion = prevAnsEl?.dataset?.question ?? null;
+  const curQuestion = state?.run?.question ?? null;
+  const keepAnsValue = prevAnsEl && prevQuestion === curQuestion ? prevAnsEl.value : "";
+  const wasAnsFocused = document.activeElement?.id === "answer-input";
+
+  const prevEmEl = $("#emergency-phrase");
+  const keepEmValue = prevEmEl ? prevEmEl.value : "";
+  const wasEmFocused = document.activeElement?.id === "emergency-phrase";
+
+  lastRenderKey = key;
+
+  const d = state;
+  const r = d?.run ?? null;
+  const asking = r && (r.phase === "ringing" || r.phase === "checkin");
+
+  const nextLabel = d ? (d.next ? `Next alarm: ${esc(d.next.text)}` : "Alarm off") : (netError ? "Offline" : "Connecting...");
+
+  let primary = "";
+  if (!d) {
+    primary = `<section>
+      <h2>Connection</h2>
+      <div class="msg bad" style="margin-top:0">Cannot reach wake service${baseUrl ? ` (${esc(baseUrl)})` : ""}: ${esc(netError || "connecting...")}</div>
+      <div class="dim" style="margin-top:10px">Retrying automatically every 2 seconds.</div>
+    </section>`;
+  } else if (r) {
+    const cls = r.phase === "ringing" ? "ring" : r.phase === "checkin" ? "checkin" : "awake";
+    const badgeText = r.test ? `Test · ${r.phase}` : (r.phase === "ringing" ? "Alarm ringing" : r.phase === "checkin" ? "Check-in" : "Awake");
+    const heading = r.phase === "ringing" ? "Wake up!" : r.phase === "checkin" ? "Check-in: are you up?" : "You're up. Stay up.";
+    const pct = Math.min(100, Math.round((r.done / Math.max(1, r.checkins)) * 100));
+
+    let body = "";
+    if (asking) {
+      const sub = r.phase === "checkin"
+        ? `Check-in ${r.done + 1} of ${r.checkins} · answer within <b data-left="${esc(r.deadlineAt)}">${left(r.deadlineAt)}</b> or it rings again`
+        : `Check-ins completed: ${r.done} of ${r.checkins}`;
+      body = `
+        <div class="dim" style="margin-top:4px">${sub}</div>
+        <div class="question" id="question-text" aria-live="polite">${esc(r.question || "...")} = ?</div>
+        <form class="answer" id="answer-form">
+          <input id="answer-input" data-question="${esc(r.question || "")}" type="text" inputmode="numeric" autocomplete="off" aria-label="Math answer" placeholder="Answer" value="${esc(keepAnsValue)}">
+          <button type="submit" id="submit-answer">Answer</button>
+        </form>
+      `;
+    } else {
+      body = `
+        <div class="countdown" data-left="${esc(r.nextCheckinAt)}">${left(r.nextCheckinAt)}</div>
+        <div class="dim">until next check-in</div>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+        <div class="dim">Check-ins answered: <b>${r.done} of ${r.checkins}</b></div>
+      `;
+    }
+
+    const canEmergency = !r.test && r.phase !== "ringing";
+    const emergencyPanel = canEmergency && showEmergency ? `
+      <div class="emergency-box">
+        <div class="dim" style="font-size:14px">Ends today's alarm and resolves pages. Type <b>I am up</b> to confirm:</div>
+        <form id="emergency-form">
+          <input id="emergency-phrase" type="text" autocomplete="off" aria-label="Confirmation phrase" placeholder="I am up" value="${esc(keepEmValue)}">
+          <button type="submit" class="danger" id="confirm-emergency">Turn off</button>
+          <button type="button" class="ghost" id="cancel-emergency">Cancel</button>
+        </form>
+      </div>
+    ` : "";
+
+    const actions = r.test
+      ? `<div class="buttons"><button type="button" class="ghost" id="stop-test">Stop test</button></div>`
+      : (canEmergency && !showEmergency
+          ? `<div class="buttons"><button type="button" class="ghost" id="open-emergency">Emergency off (meeting)</button></div>`
+          : (r.phase === "ringing" ? `<div class="dim" style="margin-top:12px;font-size:14px">Solve the sum above. Once awake, emergency off is available for meetings.</div>` : ""));
+
+    primary = `<section class="${cls}">
+      <h2><span>${r.test ? "Test run" : "Active alarm"}</span><span class="badge ${cls}">${esc(badgeText)}</span></h2>
+      <div class="big">${heading}</div>
+      ${body}
+      ${feedback ? `<div class="msg ${feedback.kind}" id="feedback-msg" role="status">${esc(feedback.text)}</div>` : ""}
+      ${emergencyPanel}
+      ${actions}
+    </section>`;
+  } else {
+    const rd = d.readiness;
+    const lightsInfo = d.lightsNow?.count ? (d.lightsNow.on ? `${d.lightsNow.on} of ${d.lightsNow.count} lights on` : "All lights off") : "";
+    primary = `<section>
+      <h2><span>Status</span><span class="pill ${rd.ready ? "ok" : "no"}">${rd.ready ? "ready" : "not ready"}</span></h2>
+      <div class="big">${d.next ? esc(d.next.text) : "Alarm off"}</div>
+      <div class="dim" style="margin-top:6px">${rd.ready ? "Speakers, lights and phone are reachable." : ""}</div>
+      ${!rd.ready ? `<ul>${rd.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+      ${feedback ? `<div class="msg ${feedback.kind}" id="feedback-msg" role="status">${esc(feedback.text)}</div>` : ""}
+      <div class="buttons">
+        ${d.lightsNow?.count ? `<button type="button" class="ghost" id="lights-off">Go to sleep (lights off)${lightsInfo ? ` · ${esc(lightsInfo)}` : ""}</button>` : ""}
+        <button type="button" class="ghost" id="open-web">Open web settings</button>
+      </div>
+    </section>`;
+  }
+
+  const tokenWarning = !hasToken
+    ? `<section><div class="msg bad" style="margin-top:0">Desktop token not found on this PC. Math answers will be rejected until the PC secret is provisioned.</div></section>`
+    : "";
+
+  const netBanner = d && netError
+    ? `<section><div class="msg bad" style="margin-top:0">Connection hiccup: ${esc(netError)}</div></section>`
+    : "";
+
+  const histSection = d?.history?.length
+    ? `<section class="hist"><h2>Recent activity</h2>${d.history.slice(0, 6).map((h) => `<div><span>${esc(h.time)}</span><span>${esc(h.text)}</span></div>`).join("")}</section>`
+    : "";
+
+  $("#app").innerHTML = `
+    <header>
+      <h1>Wake-up Alarm <span class="badge">PC</span></h1>
+      <span class="next-label">${nextLabel}</span>
+    </header>
+    ${tokenWarning}
+    ${netBanner}
+    ${primary}
+    ${histSection}
+    <div class="foot">Math challenges can only be answered from this PC app. Settings &amp; emergency off also live on the web page.</div>
+  `;
+
+  // Wire handlers
+  $("#answer-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    const inp = $("#answer-input");
+    const val = (inp?.value ?? "").trim();
+    if (!val) {
+      inp?.focus();
+      return;
+    }
+    submitting = true;
+    try {
+      const res = await window.wakeApi.answer(val);
+      if (!res.ok) {
+        feedback = { kind: "bad", text: res.error || "Could not submit answer." };
+      } else {
+        state = res.data.state;
+        if (res.data.result === "correct") {
+          showEmergency = false;
+          feedback = {
+            kind: "good",
+            text: state.run ? "Correct! Stay awake for the next check-in." : "Correct! All check-ins done — good morning!",
+          };
+        } else if (res.data.result === "wrong") {
+          feedback = { kind: "bad", text: "Wrong answer — solve the new sum." };
+        } else {
+          feedback = { kind: "warn", text: "No active question right now." };
+        }
+      }
+    } finally {
+      submitting = false;
+    }
+    render(true);
+    $("#answer-input")?.focus();
+  });
+
+  $("#open-emergency")?.addEventListener("click", () => {
+    showEmergency = true;
+    render(true);
+    $("#emergency-phrase")?.focus();
+  });
+
+  $("#cancel-emergency")?.addEventListener("click", () => {
+    showEmergency = false;
+    render(true);
+  });
+
+  $("#emergency-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const phrase = $("#emergency-phrase")?.value ?? "";
+    const res = await window.wakeApi.emergencyOff(phrase);
+    if (!res.ok) {
+      feedback = { kind: "bad", text: res.error || "Could not turn off alarm." };
+    } else {
+      state = res.data;
+      showEmergency = false;
+      feedback = { kind: "good", text: "Emergency off confirmed. Alarm is off for today." };
+    }
+    render(true);
+  });
+
+  $("#stop-test")?.addEventListener("click", async () => {
+    const res = await window.wakeApi.stopTest();
+    if (res.ok) {
+      state = res.data;
+      feedback = { kind: "good", text: "Test stopped." };
+    } else {
+      feedback = { kind: "bad", text: res.error || "Could not stop test." };
+    }
+    render(true);
+  });
+
+  $("#lights-off")?.addEventListener("click", async () => {
+    const res = await window.wakeApi.lightsOff();
+    if (res.ok) {
+      state = res.data;
+      feedback = { kind: "good", text: state.next ? `Good night. Lights off; alarm set for ${state.next.text}.` : "Lights off." };
+    } else {
+      feedback = { kind: "bad", text: res.error || "Could not turn lights off." };
+    }
+    render(true);
+  });
+
+  $("#open-web")?.addEventListener("click", () => window.wakeApi.openWeb());
+
+  // Focus management
+  if (asking && (wasAnsFocused || prevQuestion !== curQuestion)) {
+    const inp = $("#answer-input");
+    if (inp) {
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+  } else if (wasEmFocused) {
+    $("#emergency-phrase")?.focus();
+  }
+}
+
+async function poll() {
+  const res = await window.wakeApi.getState();
+  hasToken = res.hasToken;
+  baseUrl = res.baseUrl || baseUrl;
+  if (!res.ok) {
+    netError = res.error || "Failed to fetch state";
+    render();
+    return;
+  }
+  netError = null;
+  const next = res.data;
+  const r = next?.run;
+  const asking = r && (r.phase === "ringing" || r.phase === "checkin");
+  const spellKey = asking ? `${r.startedAt}:${r.phase}:${r.done}:${r.deadlineAt ?? ""}` : null;
+  if (spellKey && spellKey !== lastSpellKey) {
+    lastSpellKey = spellKey;
+    feedback = null;
+    showEmergency = false;
+    window.wakeApi.attention(r.phase === "ringing" ? "WAKE UP! — Wake-up Alarm" : "Check-in — Wake-up Alarm");
+  } else if (!spellKey) {
+    lastSpellKey = null;
+    document.title = "Wake-up Alarm";
+  }
+  state = next;
+  render();
+}
+
+poll();
+setInterval(poll, 2000);
+setInterval(() => {
+  document.querySelectorAll("[data-left]").forEach((el) => {
+    el.textContent = left(el.dataset.left);
+  });
+}, 1000);
+</script>
+</body>
+</html>

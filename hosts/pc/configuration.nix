@@ -221,6 +221,9 @@
   # Ingest token of the school calendar (homelab apps/school.yaml), read by
   # the school-sync unit (modules/home-manager/school-sync).
   sops.secrets.school-ingest-token.owner = username;
+  # Shared secret with the homelab wake service (apps/wake.yaml) so only this
+  # PC's desktop app can submit math answers (modules/home-manager/wake-desktop).
+  sops.secrets.wake-desktop-token.owner = username;
   # OpenCode Go API key (modules/home-manager/ai.nix merges it into opencode auth.json).
   sops.secrets.opencode-go-key.owner = username;
   # FCM service account of the Firebase project "t3code-erik-push": the T3
