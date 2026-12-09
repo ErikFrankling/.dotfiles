@@ -303,6 +303,7 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-09 06:45 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 04:26Z; `DiskAlmostFull` also firing): same laptop and blocker as 12-02..12-09. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-09 02:30 (health-watch) — `alert/T3CodeErrors/samsung-ablo/t3code` (since 01:16Z): same laptop dictation error bursts as 11-14/12-05; `ssh samsung-ablo` banner timeout again (`DiskFillingUp`/`DiskAlmostFull` samsung-ablo still firing), no new evidence, so no retry loop. Its journal cannot be read from the pc and agents never restart T3. Clears when the laptop is reachable and t3code restarts when idle. Housekeeping: own clone clean, no worktrees or `result` links.
 - 2026-12-09 04:45 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 2.93% free, critical, since 03:27Z): same laptop and blocker as 12-02..12-08. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (nearly full, Erik should free space there). Housekeeping: own clone clean, no worktrees or `result` links.
