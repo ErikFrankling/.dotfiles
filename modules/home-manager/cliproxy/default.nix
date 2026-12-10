@@ -32,8 +32,15 @@ let
   # for the bare names agy sends (gemini-4-neon -> gemini-4-neon-xhigh, ...;
   # homelab docs/cliproxy.md), and CLIProxyAPI forwards thinkingConfig.thinkingLevel
   # (low/medium/high/xhigh) upstream. Listing every variant lets agy group each
-  # family into one model with its normal Thinking Level picker (first listed
-  # variant is the default); the allowlist keeps Claude, GPT and Grok out.
+  # Gemini family into one model with its normal Thinking Level picker (first
+  # listed variant is the default). GPT and Grok stay out.
+  #
+  # Claude Opus 5.5 / Sonnet 5.5 are also listed: erik.frankling@gmail.com's
+  # Google Cloud Code tier includes them (served by the hub as owned_by
+  # antigravity, low/medium/high), so they are a second source of Claude quota
+  # when the regular Anthropic accounts are rate-limited (2026-12-10). agy sends
+  # these verbatim (it only strips Gemini thinking suffixes), so no model alias
+  # is needed on the hub.
   agyModels = lib.concatStringsSep "," [
     "gemini-4-neon-high"
     "gemini-4-neon-low"
@@ -55,6 +62,12 @@ let
     "gemini-3-flash"
     "gemini-3.5-flash-lite"
     "gemini-3.1-flash-lite"
+    "claude-opus-5-5-high"
+    "claude-opus-5-5-medium"
+    "claude-opus-5-5-low"
+    "claude-sonnet-5-5-high"
+    "claude-sonnet-5-5-medium"
+    "claude-sonnet-5-5-low"
   ];
   agyCliproxy = pkgs.writeShellScriptBin "agy" ''
     export AGY_LLM_GATEWAY_URL=${hub}
