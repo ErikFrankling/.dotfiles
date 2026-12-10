@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-10 03:55 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 02:37Z): same laptop and blocker as 12-02..12-09. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-09 07:58 (health-watch) — `alert/DiskAlmostFull//dev/sda1/ext4/k8s` (k3s VM `/` 9.9% free, 69G of 697G, critical, since 06:47Z; `NodeDiskAbove80` also firing): Prometheus free space falls ~17-20G/day (113G on 12-06, 90G on 12-08, 74G now), real growth, not a blip. Owner not identified: `du` over ssh timed out repeatedly (load ~3, so slow IO), `/var/log` is only 1.2G, and PVs/PVCs, containerd and user data are off limits; the builder store is not on this node (`/nix` absent). Nothing deleted. At this rate DiskPressure (kubelet eviction, see 11-18) is days away: next session should find the owner first (`du` per `/var/lib/rancher/k3s/storage/pvc-*`, containerd image list via `crictl images`) and prune only unused images. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-09 13:10 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 0.87% free, critical, since 11:56Z): same laptop and blocker as 12-02..12-09, now nearly 100% full. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; Erik must free space on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
