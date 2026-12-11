@@ -54,6 +54,8 @@
     libreoffice # docx/xlsx/odf editing
     # inputs.claude-desktop.packages.${system}.claude-desktop-with-fhs
     ghostty
+    (pkgs.callPackage ../../packages/rex.nix { })
+    (pkgs.callPackage ../../packages/rex-tui.nix { })
     code-cursor
     zed-editor
     # Grok Bot desktop agent. See the grok-bot input in flake.nix for why this
