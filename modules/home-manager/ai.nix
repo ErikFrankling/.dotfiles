@@ -415,6 +415,7 @@ in
     (pkgs.callPackage ../../packages/factory-desktop.nix {
       inherit (inputs.llm-agents.packages.${system}) wrapBuddy;
     })
+    (pkgs.callPackage ../../packages/capy.nix { })
     # kiro-fhs
     # vscode-fhs
     # windsurf

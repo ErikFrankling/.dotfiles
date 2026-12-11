@@ -29,6 +29,7 @@ let
     # Deep-link handlers the apps used to register themselves. mimeapps.list is
     # read-only now, so they have to be listed here. The t3code and claude-cli
     # desktop files are the ones those apps write to ~/.local/share/applications.
+    "x-scheme-handler/capy" = "capy.desktop";
     "x-scheme-handler/claude" = "com.anthropic.Claude.desktop";
     "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
     "x-scheme-handler/codex" = "codex-desktop.desktop";
