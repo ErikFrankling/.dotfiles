@@ -87,7 +87,13 @@ let
       echo "No calm moment in 3 hours; leaving the window as it is"
     '';
   };
-  codexCliUpstream = inputs.llm-agents.packages.${system}.codex;
+  codexFromLlmAgents = inputs.llm-agents.packages.${system}.codex;
+  codexRelease = pkgs.callPackage ../../packages/codex-release.nix { };
+  codexCliUpstream =
+    if lib.versionOlder codexFromLlmAgents.version codexRelease.version then
+      codexRelease
+    else
+      codexFromLlmAgents;
   claudeCliUpstream = inputs.llm-agents.packages.${system}.claude-code;
   # Before Executor: each harness launched the computer-use MCP over stdio
   # itself. Computer use now reaches every agent through Executor instead.

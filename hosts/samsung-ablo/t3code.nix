@@ -7,7 +7,12 @@
 # One-time, in the app: Settings > Environments > turn off "Local
 # environment" (the app's built-in server, which dies with the window), then
 # `t3 pair` and open the pairing link to add this server.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   # Home Manager exposes server/client settings, but not Electron's
   # desktop-settings.json. Merge this upstream setting, preserving the
@@ -47,6 +52,11 @@
     # New threads still never land on another machine on their own.
     # Until 2026-11-13: userSettings.linkedEnvironmentsEnabled = false;
     userSettings.linkedEnvironmentsEnabled = true;
+    # The server outlives Home Manager switches, so resolve Codex through the live profile.
+    userSettings.providerInstances.codex = {
+      driver = "codex";
+      config.binaryPath = "${config.home.homeDirectory}/.nix-profile/bin/codex";
+    };
     clientSettings.loadBalancingEnabled = false;
   };
 
