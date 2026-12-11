@@ -55,7 +55,16 @@
     # The server outlives Home Manager switches, so resolve Codex through the live profile.
     userSettings.providerInstances.codex = {
       driver = "codex";
-      config.binaryPath = "${config.home.homeDirectory}/.nix-profile/bin/codex";
+      config = {
+        binaryPath = "${config.home.homeDirectory}/.nix-profile/bin/codex";
+        # Codex 0.177.2 adds this model to its built-in catalog.
+        customModels = [
+          {
+            slug = "gpt-6.3-astra";
+            name = "GPT-6.3 Astra";
+          }
+        ];
+      };
     };
     clientSettings.loadBalancingEnabled = false;
   };
