@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-12 21:35 (health-watch) — `alert/SystemdUnitFailed/pc/proof-serve` (since 20:22Z): transient `proof-serve-20261212.service`, an agent's own job (15 h wall, 1 min CPU), exited 130 (SIGINT) at 21:22, i.e. stopped by its owner. Unit gone, `systemctl --user --failed` shows only the known `agent-input-plugin`. Same pattern as the `agent-job-*` and `wbox-infra-*` alerts; left alone. Housekeeping: own clone clean, no `result` links; T3/wasm-box worktrees left to T3's cleanup.
+
 - 2026-12-12 06:30 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 05:14Z): same laptop and blocker as 12-02..12-10. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no `result` links; 109 T3 worktrees left to T3 cleanup.
 
 - 2026-12-10 07:05 (health-watch) — `alert/DiskFillingUp//dev/sda1/ext4/k8s` (/ under 20% free, since 05:48Z): k3s VM `/` 85% used, 111G free of 697G (15.9%), up from 74G free on 12-09, so growth stopped or something was freed; warning only. containerd 72G + 42G, `/var/log` 1.3G; `du` of PV storage timed out again (node IO), PVs/PVCs off limits, nothing deleted. Report only. Housekeeping: own clone clean, no `result` links; `systems-check/main-worktree` is another job's, left.
