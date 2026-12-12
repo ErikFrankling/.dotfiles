@@ -215,6 +215,8 @@ in
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # Tailscale waits for web approval if Serve is disabled on the tailnet.
+      TimeoutStartSec = "30s";
     };
     # Idempotent; the config persists in tailscaled-home's state.
     script = ''
