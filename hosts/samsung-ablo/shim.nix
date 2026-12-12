@@ -7,23 +7,21 @@
   ...
 }:
 let
-  signedShim = pkgs.stdenvNoCC.mkDerivation {
-    pname = "samsung-signed-shim";
-    version = "16.1-10";
-    src = pkgs.fetchurl {
-      url = "https://kojipkgs.fedoraproject.org/packages/shim/16.1/10/x86_64/shim-x64-16.1-10.x86_64.rpm";
-      hash = "sha256-UMqK0PCJOptp0leyMsw4/lctfyyBS8muxN9eSSgAzcc=";
-    };
-    nativeBuildInputs = [ pkgs.rpmextract ];
-    unpackPhase = ''rpmextract "$src"'';
-    dontBuild = true;
-    # Changing the PE binaries would invalidate their Microsoft signatures.
-    dontFixup = true;
-    installPhase = ''
-      mkdir -p "$out"
-      cp usr/lib/efi/shim/16.1-10/EFI/fedora/{shimx64,mmx64}.efi "$out/"
-    '';
-  };
+  # Koji removed the original RPM. Reuse the exact signed EFI files from the
+  # previously built package, verified by the hash of its uncompressed NAR.
+  signedShim =
+    pkgs.runCommand "samsung-signed-shim-16.1-10"
+      {
+        src = pkgs.fetchurl {
+          name = "samsung-signed-shim-16.1-10.nar";
+          url = "https://nix-cache.erikfrankling.duckdns.org/nar/0i1qmplq8br3sqms7s13asdhrf50bpgc8ypxnyz85dl88y12bizk.nar?hash=izplfpgamrabgf4iwq7xsg87gilrvzj8";
+          hash = "sha256-88clgkeItoK+t/16xN5doLgMm1Yj6KMr1iMvhOmtOEQ=";
+        };
+        nativeBuildInputs = [ pkgs.nix ];
+      }
+      ''
+        nix-store --restore "$out" < "$src"
+      '';
   esp = config.boot.loader.efi.efiSysMountPoint;
   cert = toString config.boot.lanzaboote.publicKeyFile;
 in
