@@ -8,11 +8,11 @@
 # Use OpenAI's release bundle while the cached llm-agents package catches up.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "codex";
-  version = "0.177.1";
+  version = "0.177.3";
 
   src = fetchurl {
     url = "https://github.com/openai/codex/releases/download/rust-v${finalAttrs.version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
-    hash = "sha256-rd3aVOSGpB44twB3HUuw2hodUcx3orV9vQ6/sI8Gq/M=";
+    hash = "sha256-OFrSO6blyD/s09uo4B8Dsao/htGD4IKKDnr4aZ8NuFA=";
   };
 
   sourceRoot = ".";

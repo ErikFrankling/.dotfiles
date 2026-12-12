@@ -8,6 +8,10 @@
   ...
 }:
 
+let
+  rex = pkgs.callPackage ../../packages/rex.nix { };
+  rexTui = pkgs.callPackage ../../packages/rex-tui.nix { };
+in
 {
   imports = [
     # ./firefox.nix
@@ -54,8 +58,8 @@
     libreoffice # docx/xlsx/odf editing
     # inputs.claude-desktop.packages.${system}.claude-desktop-with-fhs
     ghostty
-    (pkgs.callPackage ../../packages/rex.nix { })
-    (pkgs.callPackage ../../packages/rex-tui.nix { })
+    rex
+    rexTui
     code-cursor
     zed-editor
     # Grok Bot desktop agent. See the grok-bot input in flake.nix for why this
@@ -67,6 +71,40 @@
       electron_42 = pkgs.electron;
     })
   ];
+
+  xdg.desktopEntries.rex = {
+    name = "Rex";
+    comment = "Open the Rex terminal multiplexer";
+    exec = "${lib.getExe pkgs.ghostty} -e ${lib.getExe rexTui}";
+    icon = "utilities-terminal";
+    categories = [
+      "System"
+      "TerminalEmulator"
+    ];
+  };
+
+  # Rex's recommended personal-server setup starts the daemon on first connect.
+  systemd.user.sockets.rex = {
+    Unit.Description = "Rex Personal Server Socket";
+    Socket = {
+      ListenStream = "%t/rex/server.sock";
+      SocketMode = "0600";
+      DirectoryMode = "0700";
+      RemoveOnStop = true;
+    };
+    Install.WantedBy = [ "sockets.target" ];
+  };
+
+  systemd.user.services.rex = {
+    Unit = {
+      Description = "Rex Personal Server";
+      X-SwitchMethod = "keep-old";
+    };
+    Service = {
+      Type = "notify";
+      ExecStart = "${lib.getExe rex} server run";
+    };
+  };
 
   nixpkgs.config.permittedInsecurePackages = [
     "electron-36.9.5"
