@@ -387,7 +387,7 @@ let
             echo "== builder GC step failed; the build goes on" >&2
           fi
           for host in ${lib.concatStringsSep " " hosts}; do
-            log=$(fresh_log ${stateDir}/$prefix-$host.log)
+            log=$(fresh_log "${stateDir}/$prefix-$host.log")
             echo "== building $host on the homelab (log: $log)"
             # The exit status alone is not trusted: a build that failed on the
             # remote store has been seen to return 0 with no output path.

@@ -77,7 +77,7 @@ class LogRetention(unittest.TestCase):
         # Every log/result write goes through a fresh_log path variable.
         self.assertEqual(re.findall(r'[0-9]?> \$\{prebuildDir\}/\S+|2> \$\{stateDir\}/\S+', body), [])
         self.assertNotIn("rm -f ${prebuildDir}/result", body)
-        self.assertIn('log=$(fresh_log ${stateDir}/$prefix-$host.log)', body)
+        self.assertIn('log=$(fresh_log "${stateDir}/$prefix-$host.log")', body)
 
 
 if __name__ == "__main__":
