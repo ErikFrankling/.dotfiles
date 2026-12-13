@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-13 06:57 (health-watch) — `alert/SystemdUnitFailed/pc/t3proof-serve` (since 05:47Z): transient `t3proof-serve-20261213.service`, an agent's own job (16 min wall, 26 s CPU), exited 130 (SIGINT) at 06:46 together with its `t3proof-metro-20261213` sibling, i.e. stopped by its owner. Unit gone, `systemctl --user --failed` shows only the known `agent-input-plugin`. Same pattern as `proof-serve` on 12-12; left alone. Housekeeping: own clone clean, no `result` links.
+
 - 2026-12-13 04:55 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 03:22Z; `DiskAlmostFull` samsung-ablo also firing): same laptop and blocker as 12-02..12-12. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no `result` links; extra worktrees are T3/wasm-box, left to T3 cleanup.
 
 - 2026-12-12 21:35 (health-watch) — `alert/SystemdUnitFailed/pc/proof-serve` (since 20:22Z): transient `proof-serve-20261212.service`, an agent's own job (15 h wall, 1 min CPU), exited 130 (SIGINT) at 21:22, i.e. stopped by its owner. Unit gone, `systemctl --user --failed` shows only the known `agent-input-plugin`. Same pattern as the `agent-job-*` and `wbox-infra-*` alerts; left alone. Housekeeping: own clone clean, no `result` links; T3/wasm-box worktrees left to T3's cleanup.
