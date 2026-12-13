@@ -102,8 +102,12 @@ You start in a dedicated clone, clean and at `origin/main`. Never touch
 3. `nix-nightly build` — builds both hosts on the homelab and keeps the results
    alive there; about 3 to 6 minutes when the prebuild built everything. Start
    it as a background command and wait for it inside your turn. Write its
-   output **outside the clone** (`nix-nightly build > ../build.out 2>&1`) or
-   not at all; it keeps its own logs in `~/.local/state/nix-nightly/`.
+   output **outside the clone**, to a new file per build
+   (`nix-nightly build > ../build-$(date +%H%M%S).out 2>&1`), or not at all.
+   It keeps its own logs, one file per run and host, in
+   `~/.local/state/nix-nightly/logs/` (`build-<host>.log` links to the newest;
+   the agent-job wrapper keeps earlier runs in
+   `~/.local/state/agent-job/history/`). Never delete or overwrite any of them.
 4. If it fails, repair (below), commit each fix on its own, and build again.
    Each build must test a different fix; never rerun the same commit hoping it
    passes.

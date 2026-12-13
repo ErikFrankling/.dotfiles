@@ -55,3 +55,39 @@ esac
         assert (state / "job.cmd").read_bytes() == original
         assert not (state / "job.env").exists()
         print(f"PASS {mode} {action}: exit {expected}, records preserved")
+
+# Consecutive runs of one job name keep every earlier run's log, command and
+# status (2026-12-02: nightly build retries truncated the wrapper log).
+with tempfile.TemporaryDirectory(prefix="agent-job-test-", dir=Path.cwd()) as tmp:
+    root = Path(tmp)
+    state = root / "agent-job"
+    bindir = root / "bin"
+    bindir.mkdir()
+    for name, body in {
+        "sleep": "exit 0\n",
+        "systemctl": "echo inactive\n",
+        # Runs the unit's command right away, in the caller.
+        "fake-systemd-run": 'while [ "$1" != -- ]; do shift; done; shift; "$@" || true\n',
+    }.items():
+        path = bindir / name
+        path.write_text("#!/usr/bin/env bash\n" + body)
+        path.chmod(0o755)
+    script = bindir / "agent-job.sh"
+    script.write_text(source.read_text().replace("@systemdRun@", "fake-systemd-run")
+                      .replace("@binPath@", "/nonexistent"))
+    script.chmod(0o755)
+    env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}",
+               XDG_STATE_HOME=str(root), TEST_ROOT=str(root))
+    for run, status in [(1, 0), (2, 1), (3, 0)]:
+        result = subprocess.run(
+            ["bash", str(script), "run", "job", "--", "bash", "-c", f"echo run {run}; exit {status}"],
+            env=env, capture_output=True, text=True, timeout=10)
+        assert result.returncode == status, (run, result)
+    assert (state / "job.log").read_text() == "run 3\n"
+    history = sorted((state / "history").iterdir())
+    assert len(history) == 2, history
+    for run, (directory, status) in enumerate(zip(history, ["0", "1"]), 1):
+        assert (directory / "job.log").read_text() == f"run {run}\n", directory
+        assert (directory / "job.status").read_text().strip() == status
+        assert f"echo run {run}".encode() in (directory / "job.cmd").read_bytes()
+    print("PASS consecutive runs: runs 1 and 2 kept in history/, run 3 current")

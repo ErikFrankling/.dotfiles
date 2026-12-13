@@ -134,6 +134,32 @@ let
             | awk '!seen[$0]++' | tail -n 6 || true
         done
       }
+      # Run logs are agent traces and never overwritten (2026-12-02: the
+      # retries rewrote the first build's 830 KB pc log). Every run writes a
+      # file of its own in logs/ next to the old name, which becomes a
+      # relative symlink to the newest. A regular file still at the old name
+      # (from before this) is moved into logs/ first, never removed.
+      retire_log() {
+        local link=$1 dir old
+        dir=$(dirname "$link")/logs
+        if [ -L "$link" ]; then
+          rm -f "$link" # the link only; its run's file stays in logs/
+        elif [ -f "$link" ]; then
+          mkdir -p "$dir"
+          old=$(mktemp --suffix=.log "$dir/$(basename "$link" .log)-$(date -r "$link" +%Y%m%d-%H%M%S)-XXXXXX")
+          mv -f "$link" "$old"
+        fi
+      }
+      # Prints the new run's log file and points $1 at it.
+      fresh_log() {
+        local link=$1 dir new
+        dir=$(dirname "$link")/logs
+        retire_log "$link"
+        mkdir -p "$dir"
+        new=$(mktemp --suffix=.log "$dir/$(basename "$link" .log)-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+        ln -s "logs/$(basename "$new")" "$link"
+        echo "$new"
+      }
       say() {
         echo "$(date -Iseconds) $*" > ${stateDir}/last-notify
         echo "$*"
@@ -198,7 +224,8 @@ let
           export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
           dir=${prebuildDir}/dotfiles
           mkdir -p ${prebuildDir}
-          rm -f ${prebuildDir}/result ${prebuildDir}/flake.lock
+          retire_log ${prebuildDir}/result
+          rm -f ${prebuildDir}/flake.lock
           [ -d $dir/.git ] || git clone --quiet git@github.com:ErikFrankling/.dotfiles.git $dir
           git -C $dir fetch --quiet origin main
           git -C $dir checkout --quiet -B main origin/main
@@ -206,9 +233,11 @@ let
           git -C $dir clean --quiet -fd
           cd $dir
           cp flake.lock ${prebuildDir}/base.lock
-          if ! update_inputs > ${prebuildDir}/update.log 2>&1; then
-            echo "prebuild FAILED: nix flake update: $(grep -m 3 error ${prebuildDir}/update.log | cut -c1-300)" \
-              | tee ${prebuildDir}/result
+          ulog=$(fresh_log ${prebuildDir}/update.log)
+          if ! update_inputs > "$ulog" 2>&1; then
+            res=$(fresh_log ${prebuildDir}/result)
+            echo "prebuild FAILED: nix flake update: $(grep -m 3 error "$ulog" | cut -c1-300)" \
+              | tee "$res"
             exit 0
           fi
           git -c user.name=nix-nightly -c user.email=nix-nightly@localhost \
@@ -216,8 +245,9 @@ let
           cp flake.lock ${prebuildDir}/flake.lock
           start=$(date +%s)
           status=0
+          blog=$(fresh_log ${prebuildDir}/build.log)
           NIX_NIGHTLY_QUIET=1 NIX_NIGHTLY_BUILD_MINUTES=${toString prebuildTimeoutMinutes} \
-            "$0" build > ${prebuildDir}/build.log 2>&1 || status=$?
+            "$0" build > "$blog" 2>&1 || status=$?
           took=$(( ($(date +%s) - start) / 60 ))
           logs=${stateDir}/$(prefix_for "$dir")
           {
@@ -228,9 +258,9 @@ let
                  grep -h -E "^error|Cannot build|Reason:|hash mismatch|got: " \
                    "$logs"-*.log 2> /dev/null | awk '!seen[$0]++' | head -n 8 \
                    | cut -c1-300 | sed 's/^/  /' || true
-                 echo "  full logs: ${prebuildDir}/build.log, $logs-<host>.log" ;;
+                 echo "  full logs: $blog, $logs-<host>.log (links into ${stateDir}/logs)" ;;
             esac
-          } > ${prebuildDir}/result
+          } > "$(fresh_log ${prebuildDir}/result)"
           cat ${prebuildDir}/result
           ;;
 
@@ -357,7 +387,7 @@ let
             echo "== builder GC step failed; the build goes on" >&2
           fi
           for host in ${lib.concatStringsSep " " hosts}; do
-            log=${stateDir}/$prefix-$host.log
+            log=$(fresh_log ${stateDir}/$prefix-$host.log)
             echo "== building $host on the homelab (log: $log)"
             # The exit status alone is not trusted: a build that failed on the
             # remote store has been seen to return 0 with no output path.

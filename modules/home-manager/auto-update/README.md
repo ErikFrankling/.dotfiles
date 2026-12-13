@@ -29,7 +29,8 @@ Alertmanager routing rather than introducing another orchestration service:
   missing run through the same ownership guard instead of asking Erik to debug.
 
 Regression checks: run `python3 modules/home-manager/auto-update/tests/test_scenarios.py`
-in a Python environment with `jq` on PATH. Nix's `writeShellApplication` also
+in a Python environment with `jq` on PATH, and `tests/test_log_retention.py`
+(consecutive builds keep every run's log in `~/.local/state/nix-nightly/logs/`). Nix's `writeShellApplication` also
 checks generated shell scripts when building. Verify deployed `health-watch
 --dry-run`, Gatus results, Alertmanager routing and timer definitions.
 

@@ -114,7 +114,17 @@ start() {
     echo "agent-job: $name is already running; attaching instead of starting it again" >&2
     follow "$name" 40
   fi
-  rm -f "$state/$name.status" "$state/$name.stopped"
+  # A job's log is an agent trace: a new run of NAME moves the last run's
+  # log, command and status into history/ instead of truncating them
+  # (2026-12-02: three nightly build retries kept only the last wrapper log).
+  if [ -e "$state/$name.log" ] || [ -e "$state/$name.cmd" ]; then
+    local old f
+    mkdir -p "$state/history"
+    old=$(mktemp -d "$state/history/$name-$(date -r "$state/$name.log" +%Y%m%d-%H%M%S 2>/dev/null || date +%Y%m%d-%H%M%S)-XXXXXX")
+    for f in log cmd status stopped; do
+      [ ! -e "$state/$name.$f" ] || mv -f "$state/$name.$f" "$old/$name.$f"
+    done
+  fi
   : >"$state/$name.log"
   # The unit starts with the user manager's environment; give it this one,
   # minus this script's own tools at the front of PATH. With them, a job's
