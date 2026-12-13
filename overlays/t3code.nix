@@ -21,7 +21,7 @@ in
         # nixpkgs_master now builds with Node 26 and pnpm 12 itself, so no nodejs override.
         t3codeBase.passthru.unwrapped.overrideAttrs (
           finalAttrs: oldAttrs: {
-            version = "0.1.16";
+            version = "0.1.17";
             src = inputs.t3code-src;
             # Thread config must extend, not replace, the harness's MCP overrides.
             # The fork carries this fix itself now (dotted "mcp_servers.t3-code" key),
@@ -46,7 +46,7 @@ in
                 ;
               pnpm = otherPkgs.pkgsMaster.pnpm_12;
               fetcherVersion = 4;
-              hash = "sha256-X2JnlPiZqdfy2E//e0Or9oJ91yvhWPltyto65zpJREk=";
+              hash = "sha256-KhNYXSPEMmtv/roM8dB1T5d21EwZ6CJNaPd6nOQw6ls=";
             };
 
             # node-pty ships a prebuilt pty.node that needs libstdc++ but has no
