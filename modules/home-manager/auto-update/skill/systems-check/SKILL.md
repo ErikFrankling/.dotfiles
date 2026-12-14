@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-14 15:00 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 13:48Z; `LaptopSilent` also firing): same laptop and blocker as 12-02..12-14. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. The weekly docker prune (3bc367c8) applies on its next wake. Disk cannot be measured or cleaned from the pc. Housekeeping: own clone clean, no `result` links; 195 extra T3/wasm-box worktrees left to T3 cleanup and their owners.
+
 - 2026-12-13 17:15 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 15:41Z; `DiskAlmostFull` since 14:56Z also firing): same laptop and blocker as 12-02..12-13. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no `result` links.
 
 - 2026-12-13 16:15 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 6.7% free, critical, since 14:56Z): same laptop and blocker as 12-02..12-13. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; Erik must free space on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
