@@ -114,6 +114,18 @@
     enabled = true;
     defaultKeepStorage = "40GB";
   };
+  # Images and stopped containers had no limit either (14G of old images on
+  # 2026-12-14). Weekly, drop what nothing used for a week. Volumes stay out:
+  # on 2026-12-14 named cargo `target` volumes of agent builds held 123G and
+  # filled / (removed by hand), but `allVolumes` would also delete a detached
+  # database volume, so they are left to the housekeeping skill.
+  virtualisation.docker.autoPrune = {
+    enable = true;
+    flags = [
+      "--all"
+      "--filter=until=168h"
+    ];
+  };
   users.extraUsers."${username}".extraGroups = [ "docker" ];
 
   # Agent scratch in /tmp (on disk here) ages out after 1 idle day, checked

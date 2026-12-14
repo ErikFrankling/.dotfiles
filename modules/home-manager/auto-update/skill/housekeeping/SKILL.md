@@ -54,6 +54,12 @@ leftover `t3code-rebase*` worktrees from the fork job).
   used may go (Erik, 2026-11-18): e.g. `docker builder prune --filter until=48h`
   and dangling images (`docker image prune`) when the disk runs low. Build
   output that belongs to one finished worktree goes with that worktree.
+  Docker volumes: check `docker system df -v`. A named volume that holds only
+  a cargo `target` (`debug`, `release`, `tmp`) or cargo registry
+  (`CACHEDIR.TAG`, `index`, `src`), with no container on it and nothing
+  written for 3 days, is build output and may go. On 2026-12-14 such volumes
+  from agent builds held 123G and filled samsung-ablo's /. Any other volume
+  (a database, anything you cannot identify) stays.
 - **Anything inside a homelab volume** (`/var/lib/rancher/k3s/storage/pvc-*`
   on the k8s node). That is a live service's data, whatever its names look
   like. `executor-v2-data`'s `builds/` (`bld_*`, `dpl_*`, `code_*`) and
