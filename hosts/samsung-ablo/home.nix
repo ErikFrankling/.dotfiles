@@ -311,7 +311,8 @@ in
         width = 2560;
         height = 1440;
         refreshRate = 60;
-        scale = "2";
+        # 1440p at 2 leaves a 1280x720 desktop; 1.333333 as on the Dell.
+        scale = "1.333333";
         x = 1920;
         y = 0;
       }
