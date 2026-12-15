@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-15 03:15 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 8.06% free, critical, since 01:33Z): same laptop and blocker as 12-02..12-15. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; Erik must free space on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-15 02:20 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 01:03Z): Prometheus shows 10.2% free (warning; `DiskAlmostFull` threshold is near). Same laptop and blocker as 12-02..12-14. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. 3bc367c8 (weekly docker prune) is on main but the laptop's disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-14 15:00 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 13:48Z; `LaptopSilent` also firing): same laptop and blocker as 12-02..12-14. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. The weekly docker prune (3bc367c8) applies on its next wake. Disk cannot be measured or cleaned from the pc. Housekeeping: own clone clean, no `result` links; 195 extra T3/wasm-box worktrees left to T3 cleanup and their owners.
