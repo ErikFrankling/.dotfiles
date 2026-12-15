@@ -100,6 +100,8 @@
     # knew. The module now seeds a passwordless, always-unlocked keyring.
     ../../modules/nixos/keyring.nix
     ../../modules/nixos/game.nix
+    # Blender (HIP), the Unreal Engine 5 FHS env, RenderDoc: pc only.
+    ../../modules/nixos/gamedev.nix
     # ../../modules/nixos/ollama.nix
     inputs.home-manager.nixosModules.default
     ../../modules/nixos/secure-boot.nix
