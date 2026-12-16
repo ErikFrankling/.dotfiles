@@ -12,11 +12,14 @@ let
   signedShim =
     pkgs.runCommand "samsung-signed-shim-16.1-10"
       {
-        src = pkgs.fetchurl {
-          name = "samsung-signed-shim-16.1-10.nar";
-          url = "https://nix-cache.erikfrankling.duckdns.org/nar/0i1qmplq8br3sqms7s13asdhrf50bpgc8ypxnyz85dl88y12bizk.nar?hash=izplfpgamrabgf4iwq7xsg87gilrvzj8";
-          hash = "sha256-88clgkeItoK+t/16xN5doLgMm1Yj6KMr1iMvhOmtOEQ=";
-        };
+        # The cache's copy of this NAR was garbage-collected (404 on 2026-12-16),
+        # so it is committed next to this file (1.9 MB, same sha256 as before).
+        # src = pkgs.fetchurl {
+        #   name = "samsung-signed-shim-16.1-10.nar";
+        #   url = "https://nix-cache.erikfrankling.duckdns.org/nar/0i1qmplq8br3sqms7s13asdhrf50bpgc8ypxnyz85dl88y12bizk.nar?hash=izplfpgamrabgf4iwq7xsg87gilrvzj8";
+        #   hash = "sha256-88clgkeItoK+t/16xN5doLgMm1Yj6KMr1iMvhOmtOEQ=";
+        # };
+        src = ./samsung-signed-shim-16.1-10.nar;
         nativeBuildInputs = [ pkgs.nix ];
       }
       ''
