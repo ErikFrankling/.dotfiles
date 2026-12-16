@@ -45,7 +45,9 @@ in
     google-chrome
     # gparted
     # virtualbox
-    syncthingtray-minimal
+    # nix-update-doctor: 2026-12-16 syncthingtray 2.1.7 on nixpkgs 39b5f66 fails its own check (syncthingconnector_run_tests, signal timeout, twice on the homelab); master's 2.1.10 is not cached yet. Switch back to pkgs.syncthingtray-minimal once 2.1.x builds.
+    # syncthingtray-minimal
+    otherPkgs.pkgsStable.syncthingtray-minimal
     obsidian
     # otherPkgs.pkgsStable.obsidian
     # otherPkgs.pkgsMaster.obsidian
