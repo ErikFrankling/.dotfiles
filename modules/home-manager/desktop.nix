@@ -113,6 +113,8 @@ in
   ];
 
   services.syncthing.tray.enable = true;
+  # nix-update-doctor: 2026-12-16 same reason as syncthingtray-minimal above (unstable 2.1.7 fails its tests)
+  services.syncthing.tray.package = otherPkgs.pkgsStable.syncthingtray-minimal;
 
   # Husk retired 2026-11-09; retained as a configuration reference.
   # # Chrome on Linux uses its NSS database for locally trusted authorities.
