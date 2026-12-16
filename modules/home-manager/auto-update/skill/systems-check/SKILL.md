@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+
+- 2026-12-16 03:41 (health-watch) — `alert/DiskAlmostFull//dev/sda1/ext4/k8s` (k3s VM `/` 8.2% free, 57G of 697G, critical, since 02:30Z): the `/` that holds the nix-builder store (`/nix` is the same sda1). The builder's pre-build GC (`collect.log`, 02:45) was freeing space during the check: 57G -> 91G free (13%) within minutes, so the 01:00 prebuild peak plus GC cycle, not runaway growth. containerd 42G + 75G, `/var/log` 1.3G; PVs/PVCs untouched, nothing deleted by hand. Expect the alert to clear; if it fires at the same hour again, size the builder store (`nix-builder-store` PVC 150Gi) or GC earlier. Housekeeping: own clone clean, no worktrees or `result` links.
 - 2026-12-15 11:35 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 8.18% free, critical, since 10:25Z): same laptop and blocker as 12-02..12-15. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; Erik must free space on the laptop itself (docker build volumes, see housekeeping skill). Housekeeping: own clone clean, no worktrees; only `result` link is the nix-nightly prebuild's own.
 
 - 2026-12-15 12:35 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo` (/ under 20% free, since 11:10Z; `DiskAlmostFull` since 10:25Z also firing): same laptop and blocker as 12-02..12-15. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (docker cargo volumes per the housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
