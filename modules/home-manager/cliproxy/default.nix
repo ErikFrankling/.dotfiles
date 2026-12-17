@@ -35,11 +35,12 @@ let
   # family into one model with its normal Thinking Level picker (first listed
   # variant is the default); the allowlist keeps Claude, GPT and Grok out.
   #
-  # Claude is deliberately excluded: agy can serve the Antigravity subscription's
-  # claude-opus-5-5 / claude-sonnet-5-5 (owned_by antigravity) for plain text,
-  # but it drops the tool_use.id when relaying Claude's tool calls back over ACP,
-  # so any agentic request fails with "tool_use.id: Field required" (2026-12-10).
-  # Those models must be reached over the Anthropic wire instead, not through agy.
+  # Claude models from the Antigravity subscriptions (`claude-opus-5-5-*`,
+  # `claude-sonnet-5-5-*`) work through `agy` since CLIProxyAPI v8.1.21+
+  # (issue #8972 synthesizes missing Claude tool call IDs). Running them via
+  # `agy` uses Google's own CLI and system prompt instead of Claude Code's,
+  # avoiding Antigravity's Claude Code WAF 429s / TOS_VIOLATION risk while
+  # pooling across every Antigravity account.
   agyModels = lib.concatStringsSep "," [
     "gemini-4-neon-high"
     "gemini-4-neon-low"
@@ -61,6 +62,12 @@ let
     "gemini-3-flash"
     "gemini-3.5-flash-lite"
     "gemini-3.1-flash-lite"
+    "claude-opus-5-5-high"
+    "claude-opus-5-5-medium"
+    "claude-opus-5-5-low"
+    "claude-sonnet-5-5-high"
+    "claude-sonnet-5-5-medium"
+    "claude-sonnet-5-5-low"
   ];
   agyCliproxy = pkgs.writeShellScriptBin "agy" ''
     export AGY_LLM_GATEWAY_URL=${hub}
