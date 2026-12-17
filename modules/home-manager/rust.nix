@@ -56,19 +56,12 @@ let
   # path dependency or a worktree can hit in another checkout. A small Rust
   # build, made on the homelab builder and served from its cache.
   # Drop this override once nixpkgs has a release with #2918 and #3022.
-  sccache = pkgs.sccache.overrideAttrs (old: {
-    version = "0.19.0-unstable-2026-11-16";
-    src = pkgs.fetchFromGitHub {
-      owner = "mozilla";
-      repo = "sccache";
-      rev = "433cf4c5510304ccbe1d36b0d18c84b4d391fc1b";
-      hash = "sha256-AgYt3sXshJhmOCNA3uV7DMemfuamGWfFRtMTXhKPtwo=";
-    };
-    cargoHash = "sha256-+f2Mc74MC252OwY/LmwveLZUzgK8DeJ5O+1rukUQqmI=";
-    # main's aws-lc-sys wants a system aws-lc (nixpkgs' cargo hook sets
-    # AWS_LC_SYS_USE_SYSTEM=1).
-    buildInputs = old.buildInputs ++ [ pkgs.aws-lc ];
-  });
+  # nix-update-doctor: 2026-12-17 override dropped: nixpkgs now has sccache
+  # 0.21.0 (has #2918 and #3022), and the old main-pinned override no longer
+  # applied nixpkgs' patch. Old override:
+  #   pkgs.sccache.overrideAttrs { version = "0.19.0-unstable-2026-11-16";
+  #   src = mozilla/sccache 433cf4c; cargoHash = ...; buildInputs += aws-lc; }
+  sccache = pkgs.sccache;
 
   # The shared cache: plain files named by key, on the root disk. No size
   # cap (Erik, 2026-11-17: a cap is a hard limit he does not want); the
