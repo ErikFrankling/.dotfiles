@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-17 10:35 (health-watch) — `alert/DiskFillingUp/data97//mnt/data` (since 09:25Z): `/mnt/data` 88% used, 111G free of 916G, warning only. Same owners as 11-13..11-17 (wasm-box `wbox-*` caches, Erik's datasets); per the 2026-11-12 policy nothing deleted, `du` over the disk is too slow under load. Report only. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-17 00:25 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 6.1% free, critical, since 23:07Z): same laptop and blocker as 12-02..12-16. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; Erik must free space on the laptop itself (docker cargo volumes, see housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-17 01:25 (health-watch) — `alert/DiskFillingUp/samsung-ablo` (/ under 20% free, since 12-16 23:52Z; `DiskAlmostFull` since 23:07Z also firing): same laptop and blocker as 12-02..12-16. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself. Housekeeping: own clone clean, no `result` links; other jobs' clones left.
