@@ -255,6 +255,7 @@ function renderKey(d) {
       question: r.question,
       done: r.done,
       checkins: r.checkins,
+      canEmergencyOff: r.canEmergencyOff ?? null,
       nextCheckinAt: r.nextCheckinAt,
       deadlineAt: r.deadlineAt,
     } : null,
@@ -319,7 +320,7 @@ function render(force = false) {
       `;
     }
 
-    const canEmergency = !r.test && r.phase !== "ringing";
+    const canEmergency = !r.test && (r.canEmergencyOff ?? r.phase !== "ringing");
     const emergencyPanel = canEmergency && showEmergency ? `
       <div class="emergency-box">
         <div class="dim" style="font-size:14px">Ends today's alarm and resolves pages. Type <b>I am up</b> to confirm:</div>
@@ -334,8 +335,8 @@ function render(force = false) {
     const actions = r.test
       ? `<div class="buttons"><button type="button" class="ghost" id="stop-test">Stop test</button></div>`
       : (canEmergency && !showEmergency
-          ? `<div class="buttons"><button type="button" class="ghost" id="open-emergency">Emergency off (meeting)</button></div>`
-          : (r.phase === "ringing" ? `<div class="dim" style="margin-top:12px;font-size:14px">Solve the sum above. Once awake, emergency off is available for meetings.</div>` : ""));
+          ? `<div class="buttons"><button type="button" class="danger" id="open-emergency">Emergency off (meeting)</button></div>`
+          : (!canEmergency ? `<div class="dim" style="margin-top:12px;font-size:14px">Solve the first sum above. Once awake, emergency off stays available here for the rest of the morning.</div>` : ""));
 
     primary = `<section class="${cls}">
       <h2><span>${r.test ? "Test run" : "Active alarm"}</span><span class="badge ${cls}">${esc(badgeText)}</span></h2>
@@ -499,7 +500,7 @@ async function poll() {
   if (spellKey && spellKey !== lastSpellKey) {
     lastSpellKey = spellKey;
     feedback = null;
-    showEmergency = false;
+    if (!(r.canEmergencyOff ?? r.phase !== "ringing")) showEmergency = false;
     window.wakeApi.attention(r.phase === "ringing" ? "WAKE UP! — Wake-up Alarm" : "Check-in — Wake-up Alarm");
   } else if (!spellKey) {
     lastSpellKey = null;
