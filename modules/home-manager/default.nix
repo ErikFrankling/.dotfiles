@@ -105,6 +105,8 @@ in
     google-cloud-sdk
     # Vercel's CLI (`vercel`, `vc`); its login lives in ~/.local/share/com.vercel.cli.
     vercel
+    # Vakna's CLI (`vakna auth login` once per machine).
+    (pkgs.callPackage ../../packages/vakna.nix { })
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
