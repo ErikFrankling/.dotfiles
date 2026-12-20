@@ -46,6 +46,8 @@ let
       pkgs.libnotify
       pkgs.coreutils
       pkgs.gnugrep
+      pkgs.gawk
+      pkgs.util-linux # flock
     ];
     text = ''
       # sudo is a setuid wrapper, and claude lives in the user profile.
@@ -108,6 +110,29 @@ let
         fi
         pushed_local_work=true
       fi
+
+      # The evaluation below is a whole NixOS evaluation, here: ~4.8 GB in this
+      # unit plus ~3 GB in nix-daemon while it substitutes. On 2026-12-20
+      # 06:01 on samsung-ablo it started with agents busy, RAM and swap ran
+      # out and earlyoom killed every agent session instead of it. So it
+      # queues behind other system evaluations (the lock agents' nix takes on
+      # the pc, modules/nixos/agent-priority/agent-nix.sh) and starts only
+      # with ${toString cfg.minAvailableMB} MB available. After 30 minutes it gives up; the
+      # unit retries in 15 (Restart=on-failure). The unit's OOMScoreAdjust and
+      # memory caps cover the case where memory runs short after it started.
+      exec 9> "''${XDG_RUNTIME_DIR:-/tmp}/nixos-eval.lock"
+      flock 9
+      avail_mb() { awk '/^MemAvailable:/ { print int($2 / 1024) }' /proc/meminfo; }
+      waited=0
+      while [ "$(avail_mb)" -lt ${toString cfg.minAvailableMB} ]; do
+        if [ "$waited" -ge 1800 ]; then
+          echo "only $(avail_mb) MB of memory available for 30 minutes, an evaluation needs ${toString cfg.minAvailableMB}; retrying later"
+          exit 1
+        fi
+        [ "$waited" -gt 0 ] || echo "only $(avail_mb) MB of memory available; waiting for ${toString cfg.minAvailableMB} MB before evaluating"
+        sleep 30
+        waited=$((waited + 30))
+      done
 
       # --max-jobs 0: fetch, never build. Main only moves once the homelab has
       # built it, so this fails only for work the homelab has not seen yet.
@@ -212,6 +237,11 @@ in
       default = false;
       description = "Restart five minutes after an update that installed a new kernel or initrd.";
     };
+    minAvailableMB = lib.mkOption {
+      type = lib.types.int;
+      default = 6144;
+      description = "Evaluate the system only once this much memory is available (MemAvailable).";
+    };
     time = lib.mkOption {
       type = lib.types.str;
       default = "06:00";
@@ -273,6 +303,21 @@ in
           ExecStart = lib.getExe updateScript;
           Restart = "on-failure";
           RestartSec = "15min";
+          # A background job, never at the expense of agents or the desktop
+          # (2026-12-20, samsung-ablo: earlyoom killed ~15 agent sessions and
+          # left this job's 4.8 GB nix alone). The user manager's default
+          # OOMScoreAdjust is 200, under the agents' 300 here and 800 on the
+          # pc, and that outweighed its size in earlyoom's choice. At 1000
+          # it is the first victim of earlyoom and the kernel alike.
+          OOMScoreAdjust = 1000;
+          # Its own cgroup caps it: above MemoryHigh the kernel reclaims from
+          # this unit only, at MemoryMax it is OOM-killed alone. 5 GB was
+          # the peak of a full run (2026-12-19).
+          MemoryHigh = "6G";
+          MemoryMax = "8G";
+          MemorySwapMax = "2G";
+          Nice = 19;
+          IOSchedulingClass = "idle";
         };
       };
 
