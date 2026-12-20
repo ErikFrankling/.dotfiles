@@ -111,40 +111,74 @@ let
         pushed_local_work=true
       fi
 
-      # The evaluation below is a whole NixOS evaluation, here: ~4.8 GB in this
-      # unit plus ~3 GB in nix-daemon while it substitutes. On 2026-12-20
-      # 06:01 on samsung-ablo it started with agents busy, RAM and swap ran
-      # out and earlyoom killed every agent session instead of it. So it
-      # queues behind other system evaluations (the lock agents' nix takes on
-      # the pc, modules/nixos/agent-priority/agent-nix.sh) and starts only
-      # with ${toString cfg.minAvailableMB} MB available. After 30 minutes it gives up; the
-      # unit retries in 15 (Restart=on-failure). The unit's OOMScoreAdjust and
-      # memory caps cover the case where memory runs short after it started.
-      exec 9> "''${XDG_RUNTIME_DIR:-/tmp}/nixos-eval.lock"
-      flock 9
-      avail_mb() { awk '/^MemAvailable:/ { print int($2 / 1024) }' /proc/meminfo; }
-      waited=0
-      while [ "$(avail_mb)" -lt ${toString cfg.minAvailableMB} ]; do
-        if [ "$waited" -ge 1800 ]; then
-          echo "only $(avail_mb) MB of memory available for 30 minutes, an evaluation needs ${toString cfg.minAvailableMB}; retrying later"
+      # The nightly publishes each closure it built as a git note on the
+      # built commit (refs/notes/built, "<host> <out path>" per line;
+      # modules/home-manager/auto-update). The newest noted commit in HEAD's
+      # history is switched to without evaluating anything here. Commits
+      # after it reach this machine with the next night's build. Not when
+      # this machine already runs something newer (a manual `rebuild`
+      # records its commit in deployed-rev): that would roll it back, so
+      # then it evaluates HEAD as before.
+      deploy_rev=$(git rev-parse HEAD)
+      system=""
+      git fetch --quiet origin "+refs/notes/built:refs/notes/built" 2> /dev/null || true
+      noted=$(git notes --ref=built list 2> /dev/null | awk '{ print $2 }' || true)
+      if [ -n "$noted" ]; then
+        for c in $(git rev-list --max-count=300 HEAD); do
+          grep -qx "$c" <<< "$noted" || continue
+          path=$(git notes --ref=built show "$c" | awk '$1 == "${hostName}" { print $2 }')
+          [ -n "$path" ] || continue
+          deployed=$(cat "$log/deployed-rev" 2> /dev/null || true)
+          if [ -n "$deployed" ] && [ "$deployed" != "$c" ] \
+            && git merge-base --is-ancestor "$c" "$deployed" 2> /dev/null; then
+            echo "running $deployed, newer than the last homelab build $c; evaluating HEAD instead"
+          elif nix build --no-link --max-jobs 0 "$path" 2> "$log/rebuild.log"; then
+            echo "homelab build of $c: $path"
+            system=$path
+            deploy_rev=$c
+          else
+            echo "could not fetch the homelab build of $c ($path); evaluating HEAD instead"
+          fi
+          break
+        done
+      fi
+
+      if [ -z "$system" ]; then
+        # The evaluation below is a whole NixOS evaluation, here: ~4.8 GB in this
+        # unit plus ~3 GB in nix-daemon while it substitutes. On 2026-12-20
+        # 06:01 on samsung-ablo it started with agents busy, RAM and swap ran
+        # out and earlyoom killed every agent session instead of it. So it
+        # queues behind other system evaluations (the lock agents' nix takes on
+        # the pc, modules/nixos/agent-priority/agent-nix.sh) and starts only
+        # with ${toString cfg.minAvailableMB} MB available. After 30 minutes it gives up; the
+        # unit retries in 15 (Restart=on-failure). The unit's OOMScoreAdjust and
+        # memory caps cover the case where memory runs short after it started.
+        exec 9> "''${XDG_RUNTIME_DIR:-/tmp}/nixos-eval.lock"
+        flock 9
+        avail_mb() { awk '/^MemAvailable:/ { print int($2 / 1024) }' /proc/meminfo; }
+        waited=0
+        while [ "$(avail_mb)" -lt ${toString cfg.minAvailableMB} ]; do
+          if [ "$waited" -ge 1800 ]; then
+            echo "only $(avail_mb) MB of memory available for 30 minutes, an evaluation needs ${toString cfg.minAvailableMB}; retrying later"
+            exit 1
+          fi
+          [ "$waited" -gt 0 ] || echo "only $(avail_mb) MB of memory available; waiting for ${toString cfg.minAvailableMB} MB before evaluating"
+          sleep 30
+          waited=$((waited + 30))
+        done
+
+        # --max-jobs 0: fetch, never build. Main only moves once the homelab has
+        # built it, so this fails only for work the homelab has not seen yet.
+        if ! system=$(nix build --no-link --print-out-paths --max-jobs 0 \
+          "${dotfiles}#nixosConfigurations.${hostName}.config.system.build.toplevel" \
+          2> "$log/rebuild.log"); then
+          if $pushed_local_work; then
+            notify low "Local dotfiles changes were committed and pushed. They are not built yet, so the system update waits for tonight's build."
+            exit 0
+          fi
+          notify critical "The update was pulled but not applied: part of it is missing from the cache. Details: $log/rebuild.log"
           exit 1
         fi
-        [ "$waited" -gt 0 ] || echo "only $(avail_mb) MB of memory available; waiting for ${toString cfg.minAvailableMB} MB before evaluating"
-        sleep 30
-        waited=$((waited + 30))
-      done
-
-      # --max-jobs 0: fetch, never build. Main only moves once the homelab has
-      # built it, so this fails only for work the homelab has not seen yet.
-      if ! system=$(nix build --no-link --print-out-paths --max-jobs 0 \
-        "${dotfiles}#nixosConfigurations.${hostName}.config.system.build.toplevel" \
-        2> "$log/rebuild.log"); then
-        if $pushed_local_work; then
-          notify low "Local dotfiles changes were committed and pushed. They are not built yet, so the system update waits for tonight's build."
-          exit 0
-        fi
-        notify critical "The update was pulled but not applied: part of it is missing from the cache. Details: $log/rebuild.log"
-        exit 1
       fi
 
       # Retry failed downloads/switches even when git already reached main.
@@ -164,7 +198,7 @@ let
       # reason. The unit notifies when it is done.
       sudo systemd-run --unit="auto-update-switch-$(date +%s)" --collect --quiet \
         --description="Switch to the system built by the homelab" \
-        ${lib.getExe switchScript} "$system" "$(git rev-parse --short HEAD)"
+        ${lib.getExe switchScript} "$system" "$deploy_rev"
     '';
   };
 
@@ -182,7 +216,8 @@ let
     ];
     text = ''
       system=$1
-      rev=$2
+      full_rev=$2
+      rev=''${full_rev:0:8}
 
       notify() { echo "$2"; }
 
@@ -191,6 +226,12 @@ let
         notify critical "Switching to $rev failed. Run 'rebuild' to see why; journalctl -b -u 'auto-update-switch-*' has the log."
         exit 1
       fi
+      # Which commit runs now; auto-update never switches to an older one
+      # (a manual `rebuild` writes it too, modules/home-manager/fish.nix).
+      state=${home}/.local/state/auto-update
+      mkdir -p "$state"
+      echo "$full_rev" > "$state/deployed-rev"
+      chown ${username}: "$state" "$state/deployed-rev"
 
       if [ "$(readlink -f /run/booted-system/kernel)" != "$(readlink -f /run/current-system/kernel)" ] \
         || [ "$(readlink -f /run/booted-system/initrd)" != "$(readlink -f /run/current-system/initrd)" ]; then

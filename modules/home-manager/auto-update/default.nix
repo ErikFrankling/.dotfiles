@@ -386,6 +386,7 @@ let
           '; then
             echo "== builder GC step failed; the build goes on" >&2
           fi
+          built_paths=""
           for host in ${lib.concatStringsSep " " hosts}; do
             log=$(fresh_log "${stateDir}/$prefix-$host.log")
             echo "== building $host on the homelab (log: $log)"
@@ -420,6 +421,7 @@ let
               exit 1
             fi
             echo "$host $out"
+            built_paths+="$host $out"$'\n'
             # Root it right away, before the next host's build: the builder
             # garbage-collects during builds (min-free), and a result rooted
             # only at the end was already gone (2026-10-21). Keep only the
@@ -445,6 +447,19 @@ let
           # other checkout must not overwrite it.
           if [ "$lock" = ${buildLock} ]; then
             echo "$rev $(date -Iseconds)" > ${stateDir}/last-build
+          fi
+          # Publish what was built as a git note on the commit, one
+          # "<host> <out path>" line per host (refs/notes/built). The machines'
+          # auto-update switches to the newest noted commit without
+          # evaluating: a whole evaluation on samsung-ablo starved its agents
+          # on 2026-12-20. Only store paths, no code, leave here. Never fails
+          # the build: without a note the machines evaluate as before.
+          git fetch --quiet origin "+refs/notes/built:refs/notes/built" 8>&- 2> /dev/null || true
+          if printf '%s' "$built_paths" | git notes --ref=built add -f -F - "$rev" \
+            && git push --quiet origin refs/notes/built 8>&-; then
+            echo "published the closures as note refs/notes/built on $rev"
+          else
+            echo "== could not publish refs/notes/built; machines will evaluate instead" >&2
           fi
           echo "OK: both hosts built at $rev"
           ;;

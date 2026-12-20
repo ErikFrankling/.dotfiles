@@ -61,9 +61,47 @@ let
       set argv (string match -v -- --local $argv)
       test -n "$argv"; or set argv switch
       # sudo nixos-rebuild $argv --fast --flake /home/${username}/.dotfiles#${hostName}
-      nh os $argv /home/${username}/.dotfiles --hostname ${hostName}
+      # `or exit 1`: until 2026-12-20 a failed nh fell through to the
+      # Hyprland reload below, whose "ok" read as a successful rebuild.
+      nh os $argv /home/${username}/.dotfiles --hostname ${hostName}; or exit 1
     end
-    echo $(hyprctl reload)
+    # The commit now running. auto-update (modules/nixos/auto-update.nix)
+    # never switches to a homelab build older than it.
+    if contains -- $action switch test
+      set -l rev (git -C $dir rev-parse HEAD 2>/dev/null)
+      if test -n "$rev"
+        mkdir -p ~/.local/state/auto-update
+        echo $rev > ~/.local/state/auto-update/deployed-rev
+      end
+    end
+    hyprctl reload >/dev/null 2>&1
+    echo "rebuild: $action succeeded"
+  '';
+
+  # Runs the script against stubs at build time, so a rebuild that reports
+  # success after a failed nh or nixos-remote-switch cannot ship again.
+  rebuildTested = pkgs.runCommand "rebuild" { nativeBuildInputs = [ pkgs.fish ]; } ''
+    export HOME=$TMPDIR
+    mkdir stubs
+    printf '#!/bin/sh\ncase "$*" in *"rev-parse HEAD") echo deadbeef ;; esac\n' > stubs/git
+    printf '#!/bin/sh\necho ok\n' > stubs/hyprctl
+    printf '#!/bin/sh\nexit "$STUB_EXIT"\n' > stubs/nh
+    chmod +x stubs/*
+    export PATH=$PWD/stubs:$PATH
+    run() { STUB_EXIT=$1 fish ${rebuildScript}/bin/rebuild switch > out 2>&1; }
+    fail() { echo "FAIL: $1"; cat out; exit 1; }
+    if run 1; then fail "exit 0 after nh failed"; fi
+    if grep -qE 'ok|succeeded' out; then fail "reported success after nh failed"; fi
+    rev=$HOME/.local/state/auto-update/deployed-rev
+    if [ -e $rev ]; then fail "recorded a deployed commit after nh failed"; fi
+    run 0 || fail "failed although nh succeeded"
+    grep -q 'rebuild: switch succeeded' out || fail "no success line"
+    grep -qx deadbeef $rev || fail "deployed commit not recorded"
+    printf '#!/bin/sh\nexit 1\n' > stubs/nixos-remote-switch
+    chmod +x stubs/nixos-remote-switch
+    if run 0; then fail "exit 0 after nixos-remote-switch failed"; fi
+    mkdir $out
+    ln -s ${rebuildScript}/bin $out/bin
   '';
 in
 {
@@ -81,7 +119,7 @@ in
   # xdg.configFile."fish/fish_variables".source = config.lib.file.mkOutOfStoreSymlink ./fish_variables;
 
   home.packages = [
-    rebuildScript
+    rebuildTested
     pkgs.fastfetch
     pkgs.onefetch
   ];

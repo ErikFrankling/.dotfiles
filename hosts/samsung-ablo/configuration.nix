@@ -79,6 +79,16 @@
     rebootForKernel = true;
   };
 
+  # nix-daemon held ~3 GB while auto-update substituted on 2026-12-20 06:01,
+  # on a laptop with ~17 GB for everything: up to 16 parallel downloads, each
+  # with a 500 MB buffer (modules/nixos/default.nix). Nix's default buffer
+  # (64 MiB) and 4 jobs keep the worst case near 256 MB; the cache is on the
+  # LAN or tailnet, so fewer jobs cost little.
+  nix.settings = {
+    download-buffer-size = lib.mkForce (64 * 1024 * 1024);
+    max-substitution-jobs = 4;
+  };
+
   sops.defaultSopsFile = ./secrets/secrets.yaml;
   sops.defaultSopsFormat = "yaml";
 
