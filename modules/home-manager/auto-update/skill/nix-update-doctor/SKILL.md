@@ -130,7 +130,7 @@ nixpkgs that was then held back anyway.
 
 After 5 failed repair rounds, change approach. Keep the known-good system live,
 record evidence and continue or arrange a durable handoff. Escalate to Erik only
-for an exact human-only action, via an attention item and one linked notification.
+for an exact human-only action, via one linked notification.
 A build failure or hard rebase is still your work.
 
 A partial update is a success, not a failure. Holding one input back and
@@ -178,7 +178,7 @@ not repaired at length; the update matters more.
 Erik runs his own fork: `github.com/ErikFrankling/t3code`, branch `erik/main`,
 pinned as the `t3code-src` flake input and built by `overlays/t3code.nix`. It
 is a handful of commits (dictation, Android dictation and read aloud, no-auth
-mode, the personal agent, a desktop keyring fix) on top of the newest upstream
+mode, a desktop keyring fix) on top of the newest upstream
 **nightly tag**
 (`v<version>-nightly.<date>.<n>` in `pingdotgg/t3code`). It follows nightlies,
 not every commit on `main`, so each daily rebase stays small.
@@ -271,8 +271,8 @@ first, as in step 7 of the run.
    upstream's code and re-apply the fork's intent, read from the fork commit's
    message (`git show REBASE_HEAD`). Where upstream rewrote something the fork
    extends, port the fork's behaviour onto upstream's new design instead of
-   forcing the old code back. Read `docs/local-dictation.md` and
-   `docs/personal-agent.md` first. If upstream now does something a fork
+   forcing the old code back. Read `docs/local-dictation.md` first. If
+   upstream now does something a fork
    commit did, drop that commit (`git rebase --skip`). For `pnpm-lock.yaml`
    take the upstream side at each stop and regenerate it in step 5; for
    `apps/web/src/routeTree.gen.ts` take upstream's and regenerate it.

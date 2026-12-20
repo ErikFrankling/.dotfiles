@@ -9,7 +9,7 @@ let
   # download behind an Epic account (Linux binary zip from unrealengine.com, or
   # the source on GitHub after linking the accounts), so only the environment
   # it runs and builds in is declared here; the engine itself lives unpacked
-  # in /mnt/data/unreal (see the attention item epic-unreal-access).
+  # in /mnt/data/unreal.
   #
   # The engine ships prebuilt glibc binaries, its own clang toolchain and .NET
   # (UnrealBuildTool) and #!/bin/bash scripts, so it needs an FHS root, which

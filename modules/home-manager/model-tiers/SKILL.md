@@ -68,8 +68,5 @@ give a second opinion, but Fable is the default for that.
   used for their headless fallback.
 - Dotfiles sync before the 06:00 update: `modules/nixos/auto-update.nix`
   (`claude --model claude-sonnet-5-5`).
-- The personal agent's hourly session sweep (T3 scheduled task
-  `hourly-session-sweep-1021`, app state, not Nix): does its scan itself, on
-  Claude.
 - This skill and the one-paragraph global rule:
   `modules/home-manager/company-brain.nix`.

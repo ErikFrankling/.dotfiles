@@ -103,9 +103,9 @@ class Reminders(unittest.TestCase):
             fx = Path(d) / "fx.json"
             fx.write_text(json.dumps([{"title": "Test meeting", "start": "2026-10-23T13:00:00+02:00",
                                        "end": "2026-10-23T14:00:00+02:00"}]))
-            argv = ["remind", "--fixture", str(fx), "--speak-cmd", "true", "--now", "2026-10-23T12:50:00+02:00"]
+            argv = ["remind", "--fixture", str(fx), "--notify-cmd", "true", "--now", "2026-10-23T12:50:00+02:00"]
             self.assertEqual(cn.main(argv), 0)
-            self.assertIn("said 'Test meeting in ten minutes'", (Path(d) / "reminders.log").read_text())
+            self.assertIn("sent 'Test meeting in ten minutes'", (Path(d) / "reminders.log").read_text())
             cn.main(argv)  # second run: already reminded
             self.assertEqual((Path(d) / "reminders.log").read_text().count("REMIND "), 1)
 

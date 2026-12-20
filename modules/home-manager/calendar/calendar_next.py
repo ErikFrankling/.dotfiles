@@ -9,7 +9,7 @@ Sources (read-only, nothing is ever created, accepted, declined or sent):
   go on a "Due" line.
 
     calendar-next [--hours 24] [--json]     print the block
-    calendar-next remind [--speak-cmd CMD]  speak "<title> in ten minutes"
+    calendar-next remind [--notify-cmd CMD] notify "<title> in ten minutes"
                                             about 10 min before each event
 
 State and logs: ~/.local/state/calendar/ (cache.json, reminded.json,
@@ -358,11 +358,11 @@ def run_remind(args, now):
     sent = 0
     for ev in reminders_due(timed, now, reminded):
         text = spoken_text(ev, now)
-        cmd = shlex.split(args.speak_cmd) + [text, "normal"]
+        cmd = shlex.split(args.notify_cmd) + [text]
         key = ev["uid"] + "|" + ev["start"].isoformat()
         try:
             subprocess.run(cmd, check=True, timeout=120, capture_output=True)
-            log_line(f"REMIND [{ev['source']}] {ev['start'].astimezone():%a %H:%M} {ev['title']!r}: said {text!r}"
+            log_line(f"REMIND [{ev['source']}] {ev['start'].astimezone():%a %H:%M} {ev['title']!r}: sent {text!r}"
                      + (" (fixture)" if args.fixture else ""))
             reminded[key] = now.isoformat()
             sent += 1
@@ -463,19 +463,19 @@ def fixture_events(path):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="calendar-next")
     p.add_argument("command", nargs="?", choices=["remind", "connect", "add"],
-               help="remind: speak upcoming meetings; connect: print a fresh link to (re)connect Google Calendar")
+               help="remind: notify about upcoming meetings; connect: print a fresh link to (re)connect Google Calendar")
     p.add_argument("--hours", type=float, default=24)
     p.add_argument("--json", action="store_true")
     p.add_argument("--now", help="pretend it is this ISO time (tests)")
     p.add_argument("--fixture", help="JSON list of events instead of the real sources (tests)")
-    p.add_argument("--speak-cmd", default="speak say", help="remind: command that gets TEXT and 'normal'")
+    p.add_argument("--notify-cmd", default="notify-send --app-name Calendar", help="remind: command that gets TEXT")
     p.add_argument("--title", help="add: event title")
     p.add_argument("--start", help="add: local Stockholm start, e.g. 2026-11-05T15:30")
     p.add_argument("--end", help="add: local Stockholm end")
     p.add_argument("--location", help="add: where")
     p.add_argument("--asked", help="add: what Erik asked for, in his words")
     p.add_argument("--queue", action="store_true", help="add: wait for the Google sign-in, then add (retried every minute)")
-    p.add_argument("--dry-run", action="store_true", help="remind: do not record what was said")
+    p.add_argument("--dry-run", action="store_true", help="remind: do not record what was sent")
     args = p.parse_args(argv)
     now = parse_when(args.now)[0] if args.now else now_utc()
     if args.command == "remind":

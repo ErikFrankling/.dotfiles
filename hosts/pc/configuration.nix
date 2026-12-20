@@ -204,17 +204,11 @@
   sops.secrets.syncthing-key = { };
   # Bearer token for the company brain (homelab), read by brain-skill-sync.
   sops.secrets.brain-token.owner = username;
-  # Bearer token for the Time MCP server (homelab time-v2 /mcp), handed to
-  # Claude sessions started in the personal agent's folder
-  # (modules/home-manager/executor-harness.nix, hosts/pc/home.nix).
-  sops.secrets.time-mcp-token.owner = username;
   # Onyx, the search over everything (homelab apps/onyx.yaml): the search-sync
-  # timer's token (modules/home-manager/search-sync.nix) and the read:search
-  # token for the personal agent's MCP (executor-harness.nix). The admin
+  # timer's token (modules/home-manager/search-sync.nix). The admin
   # password for https://search.erikfrankling.duckdns.org is onyx-admin-password
   # (user erik.frankling@frankling.se); nothing reads it.
   sops.secrets.search-sync-token.owner = username;
-  sops.secrets.search-mcp-token.owner = username;
   sops.secrets.kth-password = {
     owner = username;
   };

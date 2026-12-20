@@ -3,7 +3,7 @@
 Erik owns product decisions; automation owns routine engineering and recovery.
 Updates, rebases, successful repairs, elapsed-time checkpoints and exhausted
 retry budgets are records, not reasons to interrupt him. An escalation must
-name a concrete action only he can perform, create an attention item, and link
+name a concrete action only he can perform and go out as one notification linking
 the owning thread. Discord remains a fallback for that notification.
 
 The controller uses existing systemd timers, locks, T3 ownership and

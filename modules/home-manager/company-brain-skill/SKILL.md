@@ -17,9 +17,8 @@ Erik's agents share a company brain: workflows, skills and session reports about
 To keep every session's starting context small, some skills are listed only in
 the projects that use them (Claude Code `skillOverrides`, set in
 `modules/home-manager/ai.nix` of `~/.dotfiles`): `systems-check`,
-`nix-update-doctor` and `dotfiles-sync` in `~/.dotfiles` and its clones and in
-the personal agent; `math-video` in `~/projects/mathvid` and the personal
-agent; `basecamp` in the personal agent. Every skill on the machine is also in
+`nix-update-doctor` and `dotfiles-sync` in `~/.dotfiles` and its clones;
+`math-video` in `~/projects/mathvid`. Every skill on the machine is also in
 the brain, so read one from anywhere with Executor's `skills` tool
 (`{"app": "brain"}`), or read its `SKILL.md` under `~/.claude/skills/<name>/`.
 
