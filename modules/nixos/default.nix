@@ -80,9 +80,16 @@
     enableNotifications = true;
     extraArgs = [
       "--prefer"
-      "^(Isolated Web Co|Web Content|WebExtensions|\\.?claude.*|\\.?codex.*|\\.?opencode.*|node-MainThread|MainThread|tsc|tsgo|java|nix|qemu-system.*|bun|cc1plus|rustc|ffmpeg|stress-ng.*)$"
+      "^(Isolated Web Co|Web Content|WebExtensions|\\.?claude.*|node-MainThread|MainThread|tsc|tsgo|java|nix|qemu-system.*|bun|cc1plus|rustc|ffmpeg|stress-ng.*)$"
       "--avoid"
-      "^(\\.?Hyprland.*|Xwayland|\\.?kitty.*|pipewire.*|wireplumber|systemd.*|dbus-.*|sshd|greetd|login|swayidle|hypridle|\\.?firefox-wrapp.*|t3code.*|\\.?t3-.*|nix-daemon|determinate-nix.*|lag-guard|warp-svc)$"
+      # `codex` and `opencode` are T3's shared app servers (`codex
+      # app-server`, `opencode serve`), each hosting every thread of its
+      # provider: on 2026-12-20 23:11 earlyoom killed the 401 MB codex
+      # server on samsung-ablo and four Codex threads died together. Exact
+      # names only: their tool processes (shells, MCPs, node_repl,
+      # codex-code-mode-host, opencode-pty) stay killable. Claude runs one
+      # process per thread, so `claude` stays preferred.
+      "^(\\.?Hyprland.*|Xwayland|\\.?kitty.*|pipewire.*|wireplumber|systemd.*|dbus-.*|sshd|greetd|login|swayidle|hypridle|\\.?firefox-wrapp.*|t3code.*|\\.?t3-.*|\\.?codex(-wrapp.*)?|\\.?opencode(-wrapp.*)?|nix-daemon|determinate-nix.*|lag-guard|warp-svc)$"
     ];
   };
 

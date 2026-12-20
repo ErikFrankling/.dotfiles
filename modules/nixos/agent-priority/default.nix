@@ -180,13 +180,10 @@ let
 
   # Agents' nix, nh and nixos-rebuild (shadow the real ones on PATH): from the
   # agent slice, evaluation and builds run on the homelab builder.
-  agentNix = lib.hiPrio (
-    pkgs.writeShellScriptBin "nix" (
-      builtins.replaceStrings [ "@realNix@" "@flock@" ] [ realNix "${pkgs.util-linux}/bin/flock" ] (
-        builtins.readFile ./agent-nix.sh
-      )
-    )
-  );
+  agentNix = import ./eval-guard.nix {
+    inherit pkgs lib;
+    nix = config.nix.package;
+  };
   agentRebuild =
     name: real:
     lib.hiPrio (

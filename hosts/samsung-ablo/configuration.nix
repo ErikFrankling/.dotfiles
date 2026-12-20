@@ -89,6 +89,24 @@
     max-substitution-jobs = 4;
   };
 
+  # Every whole-system evaluation here (rebuild, nh, nix build/eval of
+  # nixosConfigurations or homeConfigurations, from anyone) goes through the
+  # pc's eval guard: one at a time, only with 6 GiB available, capped at 8G
+  # and at oom_score_adj 1000. On 2026-12-20 23:02 an agent's `rebuild` ran
+  # one uncapped at the agents' adj 300. auto-update calls the real nix and
+  # guards itself (modules/nixos/auto-update.nix).
+  environment.systemPackages = with pkgs; [
+    batmon
+    (import ../../modules/nixos/agent-priority/eval-guard.nix {
+      inherit pkgs lib;
+      nix = config.nix.package;
+      guardAll = true;
+      minAvailMB = 6144;
+      capMemory = "8G";
+      giveUpHint = "under 6 GiB available for 20 minutes; not evaluating the system now. Try again when memory is free (free -g).";
+    })
+  ];
+
   sops.defaultSopsFile = ./secrets/secrets.yaml;
   sops.defaultSopsFormat = "yaml";
 
@@ -173,8 +191,6 @@
     };
     users."${username}" = import ./home.nix;
   };
-
-  environment.systemPackages = with pkgs; [ batmon ];
 
   # Installed fresh in November 2026 (the shared default is the pc's 24.11).
   system.stateVersion = lib.mkForce "26.05";
