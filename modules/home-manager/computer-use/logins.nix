@@ -52,11 +52,13 @@ let
         # Only the renewal job writes, and only the token's own expiry.
         left=$(${pkgs.curl}/bin/curl -fsS -H "Authorization: Bearer $(cat ${canvasTokenSecret})" "$api" \
           | ${pkgs.jq}/bin/jq -r '(.expires_at | fromdateiso8601) - now | . / 86400 | floor')
-        if [ "$left" -ge 30 ]; then
-          echo "Canvas token has $left days left; renews when under 30"
+        # Canvas (KTH) rejects an expiry more than 30 days ahead (400, seen
+        # 2026-12-19), so renew at under 20 days left and set +29 days.
+        if [ "$left" -ge 20 ]; then
+          echo "Canvas token has $left days left; renews when under 20"
           exit 0
         fi
-        exp=$(${pkgs.coreutils}/bin/date -u -d '+89 days' +%FT%TZ)
+        exp=$(${pkgs.coreutils}/bin/date -u -d '+29 days' +%FT%TZ)
         ${pkgs.curl}/bin/curl -fsS -X PUT \
           -H "Authorization: Bearer $(cat ${canvasTokenSecret})" \
           -H 'Content-Type: application/json' \
