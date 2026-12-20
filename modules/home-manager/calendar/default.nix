@@ -36,7 +36,7 @@ in
     Unit.Description = "Remind Erik of his meetings ten minutes before they start";
     Service = {
       Type = "oneshot";
-      ExecStart = "${lib.getExe calendarNext} remind --notify-cmd '${pkgs.libnotify}/bin/notify-send --app-name Calendar'";
+      ExecStart = "${lib.getExe calendarNext} remind --notify-cmd '${pkgs.libnotify}/bin/notify-send --app-name Calendar --'";
       # agent-canvas-token lives in the user profile.
       Environment = [
         "PATH=%h/.nix-profile/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin"

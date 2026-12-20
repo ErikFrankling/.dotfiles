@@ -290,7 +290,7 @@ def render(timed, due, notes, now, hours):
         lines.append(f"  {when}{tag} {' | '.join(bits)}")
     soon = sorted((e for e in due if now <= e["start"] <= until), key=lambda e: e["start"])
     if soon:
-        names = [f"{e['start'].astimezone():%H:%M} {spoken_title(e['title'])}" for e in soon[:5]]
+        names = [f"{e['start'].astimezone():%H:%M} {short_title(e['title'])}" for e in soon[:5]]
         lines.append("Due (Canvas): " + "; ".join(names) + (f"; +{len(soon) - 5} more" if len(soon) > 5 else ""))
     lines += [f"({n})" for n in notes]
     return "\n".join(lines)
@@ -299,14 +299,14 @@ def render(timed, due, notes, now, hours):
 # --- reminders -------------------------------------------------------------
 
 
-def spoken_title(title):
+def short_title(title):
     return re.sub(r" \[[^]]*\]$", "", title).strip() or title
 
 
-def spoken_text(ev, now):
+def reminder_text(ev, now):
     minutes = math.ceil((ev["start"] - now).total_seconds() / 60)
     when = "in ten minutes" if minutes >= 9 else (f"in {minutes} minutes" if minutes > 1 else "in a minute")
-    return f"{spoken_title(ev['title'])} {when}"
+    return f"{short_title(ev['title'])} {when}"
 
 
 def reminders_due(timed, now, reminded):
@@ -357,7 +357,7 @@ def run_remind(args, now):
         run_pending()
     sent = 0
     for ev in reminders_due(timed, now, reminded):
-        text = spoken_text(ev, now)
+        text = reminder_text(ev, now)
         cmd = shlex.split(args.notify_cmd) + [text]
         key = ev["uid"] + "|" + ev["start"].isoformat()
         try:
@@ -468,7 +468,7 @@ def main(argv=None):
     p.add_argument("--json", action="store_true")
     p.add_argument("--now", help="pretend it is this ISO time (tests)")
     p.add_argument("--fixture", help="JSON list of events instead of the real sources (tests)")
-    p.add_argument("--notify-cmd", default="notify-send --app-name Calendar", help="remind: command that gets TEXT")
+    p.add_argument("--notify-cmd", default="notify-send --app-name Calendar --", help="remind: command that gets TEXT")
     p.add_argument("--title", help="add: event title")
     p.add_argument("--start", help="add: local Stockholm start, e.g. 2026-11-05T15:30")
     p.add_argument("--end", help="add: local Stockholm end")

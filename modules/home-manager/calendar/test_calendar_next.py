@@ -94,8 +94,8 @@ class Reminders(unittest.TestCase):
 
     def test_text(self):
         e = ev("Lab [IK2218 HT26]", "2026-10-23T13:00")
-        self.assertEqual(cn.spoken_text(e, dt.datetime(2026, 10, 23, 12, 50, tzinfo=CEST)), "Lab in ten minutes")
-        self.assertEqual(cn.spoken_text(e, dt.datetime(2026, 10, 23, 12, 55, tzinfo=CEST)), "Lab in 5 minutes")
+        self.assertEqual(cn.reminder_text(e, dt.datetime(2026, 10, 23, 12, 50, tzinfo=CEST)), "Lab in ten minutes")
+        self.assertEqual(cn.reminder_text(e, dt.datetime(2026, 10, 23, 12, 55, tzinfo=CEST)), "Lab in 5 minutes")
 
     def test_remind_cli_with_fixture(self):
         with tempfile.TemporaryDirectory() as d:
