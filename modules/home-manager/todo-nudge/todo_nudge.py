@@ -303,9 +303,10 @@ def message(items, actionable, owner_info, now, unreadable=(), hourly=False, tim
 
 def t3_show(thread_id):
     try:
+        # personal-agent has 1600+ runs: `thread show` took 84 s on 2026-12-21, so 60 s read it as "unreadable".
         out = subprocess.run(
             ["t3", "thread", "show", thread_id, "--json", "--messages", "0"],
-            capture_output=True, text=True, timeout=60, check=True,
+            capture_output=True, text=True, timeout=240, check=True,
         ).stdout
         return json.loads(out)["thread"]
     except (subprocess.SubprocessError, OSError, ValueError, KeyError):
