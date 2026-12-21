@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-21 06:05 (health-watch) — `alert/T3CodeErrors/samsung-ablo/t3code` (since 04:47Z; `DiskAlmostFull` samsung-ablo since 05:02Z also firing): same laptop and blocker as 12-02..12-20. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Its journal cannot be read from the pc (known dictation error bursts) and agents never restart T3. No repair. Housekeeping: own clone clean, no worktrees; only `result` link is the nix-nightly prebuild's own.
+
 - 2026-12-21 04:00 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 9.5% free, critical, since 02:47Z; `DiskFillingUp`, `T3CodeErrors` also firing): same laptop and blocker as 12-02..12-21. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (docker cargo volumes, see housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-21 00:10 (health-watch) — `alert/DiskAlmostFull` and `DiskFillingUp` samsung-ablo (/ 6.3% free, since 12-20 12:45Z), `T3CodeErrors/samsung-ablo` and `SystemdUnitFailed/pc/wayvnc-right`: same causes and blockers as 12-02..12-20. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop; its disk needs Erik on the laptop itself (docker cargo volumes, housekeeping skill), the t3code errors are the known dictation bursts. wayvnc-right: HDMI-A-1 still disconnected (only DP-3 connected), crash-loops until the monitor returns. No repair. Housekeeping: own clone clean, no `result` links; 196 extra T3/wasm-box worktrees belong to T3 cleanup and their owners, left.
