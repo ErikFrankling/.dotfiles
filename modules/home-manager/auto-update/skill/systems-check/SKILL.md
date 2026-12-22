@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-22 06:45 (health-watch) — `alert/DiskAlmostFull//dev/sda1/ext4/k8s` (/ 9.7% free, 68G of 697G, critical, since 05:28Z; `NodeDiskAbove80`, `DiskFillingUp` also firing): same owner and evidence as 12-16 05:00 and 12-20 (nix-builder store on the VM's `/`, everything left is rooted). Re-measured once: 68G free, no new evidence, so no retry loop; nothing deleted, PVs/PVCs and gcroots untouched. Real fix remains a bigger VM disk (Proxmox `local-lvm` thin pool) or a lower `keepPerHost`. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-22 01:20 (health-watch) — `alert/T3CodeErrors/samsung-ablo/t3code` (since 00:07Z): same laptop and blocker as 12-02..12-21. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Its journal cannot be read from the pc (known dictation error bursts) and agents never restart T3. No repair. Housekeeping: own clone clean, no worktrees; only `result` link is the nix-nightly prebuild's own.
 
 - 2026-12-21 13:50 (health-watch) — `alert/T3CodeErrors/samsung-ablo/t3code` (since 12:35Z): same laptop and blocker as 12-02..12-21. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop; only this alert is still firing for the laptop (its disk alerts cleared). Its journal cannot be read from the pc (known dictation error bursts) and agents never restart T3. No repair. Housekeeping: own clone clean, no worktrees or `result` links.
