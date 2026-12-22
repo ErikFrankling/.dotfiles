@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-22 01:20 (health-watch) — `alert/T3CodeErrors/samsung-ablo/t3code` (since 00:07Z): same laptop and blocker as 12-02..12-21. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Its journal cannot be read from the pc (known dictation error bursts) and agents never restart T3. No repair. Housekeeping: own clone clean, no worktrees; only `result` link is the nix-nightly prebuild's own.
+
 - 2026-12-21 13:50 (health-watch) — `alert/T3CodeErrors/samsung-ablo/t3code` (since 12:35Z): same laptop and blocker as 12-02..12-21. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop; only this alert is still firing for the laptop (its disk alerts cleared). Its journal cannot be read from the pc (known dictation error bursts) and agents never restart T3. No repair. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-22 00:00 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo` (/ under 20% free, since 12-21 13:34Z; `T3CodeErrors` also firing): same laptop and blocker as 12-02..12-21. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (docker cargo volumes, see housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
