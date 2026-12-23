@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-24 00:00 (health-watch) — `alert/DiskAlmostFull` and `DiskFillingUp` samsung-ablo (/ 9.4% free, since 12-23 19:15Z/20:00Z) and `DiskAlmostFull//dev/sda1/ext4/k8s` (/ 9.5% free, 67G of 697G, since 17:59Z): same owners and blockers as 12-02..12-23. samsung-ablo: `ssh` banner timeout, no new evidence, so no retry loop; needs a look on the laptop itself (docker cargo volumes, housekeeping skill). k8s: re-measured once, 67G free, nix-builder store on the VM's `/`, everything left is rooted; nothing deleted. Real fix remains a bigger VM disk or lower `keepPerHost`. Housekeeping: own clone clean, no worktrees; only `result` link is the nix-nightly prebuild's own.
+
 - 2026-12-23 14:25 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 7.9% free, critical, since 13:08Z): same laptop and blocker as 12-02..12-23. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (docker cargo volumes, see housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-23 15:25 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo` (/ under 20% free, since 13:53Z; `DiskAlmostFull` also firing): same laptop and blocker as 12-02..12-23. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (docker cargo volumes, see housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
