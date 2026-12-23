@@ -208,9 +208,8 @@ in
     ../../modules/home-manager/t3-android-release # Android release of the T3 fork without GitHub Actions
     ../../modules/home-manager/bro
     ../../modules/home-manager/ponytail # smallest-complete-change skills for every harness
-    ../../modules/home-manager/todo-nudge # wake the personal agent while its to-do list has actionable items
-    ../../modules/home-manager/speak # the personal agent may talk out loud on the PC speakers
-    ../../modules/home-manager/calendar # calendar-next + meeting reminders spoken on the PC speakers
+    ../../modules/home-manager/t3-dictation-hook.nix # Enter sends a T3 dictation while it records
+    ../../modules/home-manager/calendar # calendar-next: the next 24 hours of Erik's calendar
     ../../modules/home-manager/wake-speaker.nix # the wake-up alarm plays on the JBL through this PC
     ../../modules/home-manager/wake-desktop # PC desktop app for solving wake-up alarm math challenges
     inputs.time.homeManagerModules.agent-v2
@@ -218,7 +217,6 @@ in
   ];
 
   programs.agent-desktop.enable = true;
-  speak.speakers = true;
 
   # Agents read email codes from Thunderbird on this machine.
   thunderbird.autostart = true;
@@ -241,25 +239,6 @@ in
 
   # Keep T3's mutable Codex database separate while sharing the authenticated
   # account, configuration, sessions, and user extensions.
-  # Time as an MCP server for the personal agent only (a project-level
-  # .mcp.json, so no other session sees it). The bearer token comes from
-  # $TIME_MCP_TOKEN, which the claude launcher
-  # (modules/home-manager/executor-harness.nix) sets for sessions started
-  # in this folder. Server: homelab time-v2, github.com/ErikFrankling/time.
-  personalAgent.mcpServers.time = {
-    type = "http";
-    url = "https://time.erikfrankling.duckdns.org/mcp";
-    headers.Authorization = "Bearer \${TIME_MCP_TOKEN}";
-  };
-  # One search over everything (mail, every agent session, Obsidian, Canvas,
-  # X/Discord, the brain): Onyx on the homelab, tool search_indexed_documents.
-  # Token: $SEARCH_MCP_TOKEN (read:search), set like TIME_MCP_TOKEN above.
-  # Every other agent reaches the same tool through Executor (app "search").
-  personalAgent.mcpServers.search = {
-    type = "http";
-    url = "https://search.erikfrankling.duckdns.org/mcp/";
-    headers.Authorization = "Bearer \${SEARCH_MCP_TOKEN}";
-  };
 
   home.file = {
     ".codex-t3/auth.json".source = config.lib.file.mkOutOfStoreSymlink "${codexHome}/auth.json";

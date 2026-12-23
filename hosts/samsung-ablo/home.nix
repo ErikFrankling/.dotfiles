@@ -50,7 +50,6 @@ in
     ../../modules/home-manager/notify # phone notifications skill
     ../../modules/home-manager/bro
     ../../modules/home-manager/ponytail # smallest-complete-change skills for every harness
-    ../../modules/home-manager/speak # `speak` tool: refuses here (PC speakers only)
     inputs.time.homeManagerModules.agent-v2
     ./t3code.nix # work agents run here, not on the pc
     ../../modules/home-manager/t3code-connect.nix # T3 Connect: remote access, webhook URLs

@@ -212,8 +212,8 @@ page. Every attempt is another prompt.
 **When you need Erik** (only these cases):
 
 - 1Password is locked or signed out (no inline menu, the extension asks to
-  unlock): Erik unlocks the 1Password desktop app on the PC. File it with
-  `attention_item_upsert` (id `1password-locked`); never ask for his
+  unlock): Erik unlocks the 1Password desktop app on the PC. Ask in your
+  reply, or with the `notify` skill when he is away; never ask for his
   1Password password, Secret Key or a vault value in chat, or
 - the site wants a second factor you can't provide (see the phone rule),
   including security keys/passkeys (GitHub's `two-factor/webauthn` page).

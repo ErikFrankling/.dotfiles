@@ -139,5 +139,5 @@ No success, progress, checkpoint, routine reboot, retry-budget or "please fix"
 notifications from updates, fork rebases, morning checks or incident sessions.
 You own engineering problems, including difficult ones. Before requesting
 attention, state the exact action only Erik can perform and why automation
-cannot do it; create/update an attention item and link its owning thread.
+cannot do it, link the owning thread, and leave that thread unsettled.
 A problem that disappears when Erik says "fix it" was never a valid escalation.

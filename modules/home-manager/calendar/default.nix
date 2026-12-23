@@ -6,12 +6,8 @@
 #   Calendar with the calendar.readonly scope, tools.calendar.upcoming({days}),
 #   day({date}), calendars(). Connect: tools.executor.appAccounts.userConnect.
 # - `calendar-next`: the next 24 h as a compact block (Google through the
-#   Executor app + the KTH Canvas calendar feed). todo-nudge puts it in every
-#   review (TODO_NUDGE_CALENDAR_CMD).
-# - calendar-remind.timer (PC only, `speak` talks on the PC speakers only):
-#   every minute, `speak say "<title> in ten minutes" normal` about 10 minutes
-#   before each timed event. Log: ~/.local/state/calendar/reminders.log.
-{ pkgs, lib, ... }:
+#   Executor app + the KTH Canvas calendar feed).
+{ pkgs, ... }:
 
 let
   python = pkgs.python3;
@@ -32,26 +28,4 @@ let
 in
 {
   home.packages = [ calendarNext ];
-
-  systemd.user.services.calendar-remind = {
-    Unit.Description = "Speak a reminder about Erik's meetings ten minutes before they start";
-    Service = {
-      Type = "oneshot";
-      ExecStart = "${lib.getExe calendarNext} remind";
-      # agent-canvas-token and speak live in the user profile.
-      Environment = [
-        "PATH=%h/.nix-profile/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin"
-      ];
-    };
-  };
-
-  systemd.user.timers.calendar-remind = {
-    Unit.Description = "Check Erik's calendar for meetings starting in ten minutes";
-    Timer = {
-      OnBootSec = "2m";
-      OnUnitActiveSec = "1m";
-      AccuracySec = "10s";
-    };
-    Install.WantedBy = [ "timers.target" ];
-  };
 }

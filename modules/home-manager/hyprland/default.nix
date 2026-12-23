@@ -559,14 +559,9 @@
             # the headless AGENT-1 output and the window opened on workspace
             # `agent`, out of Erik's reach). Workspace 1 is bound to the main
             # monitor in `workspaces` (hosts/pc/home.nix). Silent, so a relaunch
-            # never pulls the view away. The "Speak reply" card shares the app-id
-            # and has its own floating rules (modules/home-manager/speak); the
-            # dev build is a different class, kept on AGENT-1 by computer-use.
+            # never pulls the view away. The dev build is a different class, kept on AGENT-1 by computer-use.
             {
-              match = {
-                class = "^(com\\.t3tools\\.T3Code)$";
-                title = "negative:^(T3 Code — Speak reply)$";
-              };
+              match.class = "^(com\\.t3tools\\.T3Code)$";
               workspace = "1 silent";
             }
 

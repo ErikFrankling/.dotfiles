@@ -68,7 +68,7 @@ let
           # main window on an agent workspace.
           for _ in $(seq 1 60); do
             sleep 1
-            address=$("$hyprctl" clients -j | jq -r '[.[] | select(.class == "com.t3tools.T3Code" and (.title | startswith("T3 Code — Speak reply") | not)) | select(.workspace.name == "agent" or .workspace.name == "agent-park")] | first | .address // empty' 2>/dev/null || true)
+            address=$("$hyprctl" clients -j | jq -r '[.[] | select(.class == "com.t3tools.T3Code") | select(.workspace.name == "agent" or .workspace.name == "agent-park")] | first | .address // empty' 2>/dev/null || true)
             if [ -n "$address" ]; then
               echo "T3 Code window $address opened on an agent workspace; moving it to workspace 1"
               if "$hyprctl" version | grep -q 'Hyprland 0.56'; then
@@ -119,8 +119,6 @@ let
         "http://localhost:4788/mcp"
       else
         "https://executor.erikfrankling.duckdns.org/mcp";
-    timeMcpTokenFile = osConfig.sops.secrets.time-mcp-token.path or null;
-    searchMcpTokenFile = osConfig.sops.secrets.search-mcp-token.path or null;
     codexPackage = codexCliUpstream;
     claudePackage = claudeCliUpstream;
     # Computer use on this host: agent browser (Playwright), Cua Driver and
@@ -158,8 +156,7 @@ let
   # - skillOverrides: "name-only" lists a skill without its description,
   #   "user-invocable-only" keeps /name for Erik only, "off" hides it; a
   #   project's .claude/settings.json can set "on" again (that is how
-  #   systems-check etc. stay on in ~/.dotfiles and its clones, and in the
-  #   personal agent).
+  #   systems-check etc. stay on in ~/.dotfiles and its clones).
   claudeManagedSettings = {
     cleanupPeriodDays = 36500;
     enableArtifact = false;

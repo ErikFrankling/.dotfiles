@@ -102,7 +102,7 @@ T3 owns an already-armed reset resume; do not create another session for it.
 A reset can justify one new attempt if no owner remains, not hourly retries.
 `HealthCheckStillFailing` is audit-only in Alertmanager, including its resolved
 messages. Elapsed downtime never establishes that Erik can fix it. Do not send
-repeated unresolved notifications; use the existing attention item only when
+repeated unresolved notifications; notify only when
 there is an actual new human-only action.
 
 ## Incident procedure (started by health-watch)
@@ -190,8 +190,8 @@ After 45 minutes, reassess and continue with a better approach or durable
 handoff. Time spent, exhausted retries, a difficult rebase, or a failed build
 are never reasons to ask Erik to say "fix it". Own the repair and verification.
 If only Erik can unblock it (physical action, login, a genuinely missing
-product decision), create an `attention_item_upsert` with the exact action and
-this thread in `unblocks`, then send one linked notification. Do not notify for
+product decision), send one notification with the exact action and
+a link to this thread, and leave the thread unsettled. Do not notify for
 fixed incidents, safe rollbacks, held inputs, successful updates or progress.
 
 Never "fix" a check or alert by loosening or deleting it to make it pass,
@@ -285,7 +285,7 @@ systems-check report attention "<body>"  # Erik has to do something
 `ok` also covers things you repaired and things that sort themselves out
 (the laptop asleep). Use `attention` only for a concrete human-only action and put it in the first line.
 A pending kernel reboot is recorded quietly unless there is a demonstrated urgent need.
-Create/update the attention item and notify once with a thread link; `report` itself
+Notify once with a thread link; `report` itself
 only saves the record. A hard engineering problem remains yours.
 
 The body is one short line per system, then at most one line on repairs:
