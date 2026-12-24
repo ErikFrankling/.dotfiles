@@ -22,7 +22,12 @@ in
         t3codeBase.passthru.unwrapped.overrideAttrs (
           finalAttrs: oldAttrs: {
             version = "0.1.18";
-            src = inputs.t3code-src;
+            # nixpkgs' capture-helper.nix and resource-monitor.nix build from
+            # "${src.name}/native/...", which a flake input lacks; a flake input
+            # unpacks to "source". Same store path, so the derivation is unchanged.
+            src = inputs.t3code-src // {
+              name = "source";
+            };
             # Thread config must extend, not replace, the harness's MCP overrides.
             # The fork carries this fix itself now (dotted "mcp_servers.t3-code" key),
             # so the patch no longer applies; kept for reference.
@@ -46,7 +51,7 @@ in
                 ;
               pnpm = otherPkgs.pkgsMaster.pnpm_12;
               fetcherVersion = 4;
-              hash = "sha256-nqqXGIeUwUEvklRY9tmZfHLeWY+TPnnfDqU8wL89H0g=";
+              hash = "sha256-vXDo5v21+mTaczXgKXVaDM8xu+h51jCQoSffue7sd5Y=";
             };
 
             # node-pty ships a prebuilt pty.node that needs libstdc++ but has no
