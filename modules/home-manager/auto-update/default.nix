@@ -39,7 +39,7 @@ let
     "framework"
     "samsung-ablo" # work laptop (hosts/samsung-ablo)
   ];
-  keepPerHost = 5;
+  keepPerHost = 3; # was 5: 15 roots pinned 88G of the builder's 697G disk (DiskPressure 2026-12-24)
   # `nix-nightly build` gives up on both hosts together after this long. Only
   # a guard against a hung build (never "still building" the next night,
   # 2026-10-23); a big update may legitimately take long, and whether it should
