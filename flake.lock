@@ -1515,11 +1515,11 @@
     "t3code-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798176703,
-        "narHash": "sha256-AOMd/xk2IEK70vS3Bn4SKoAJI/RvyKHTdOme7NX0ouY=",
+        "lastModified": 1798254530,
+        "narHash": "sha256-pWWnqR9srRCDuBG7G6B4HC5NpxJ4Ar7uK7priznnNvY=",
         "owner": "ErikFrankling",
         "repo": "t3code",
-        "rev": "e98824d20ebc9219de13032ff25e2d579dc54789",
+        "rev": "98d17c5c9b8b683f1f02e2b828533935748de735",
         "type": "github"
       },
       "original": {
