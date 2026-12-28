@@ -349,11 +349,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797514799,
-        "narHash": "sha256-e/arMx4aR05gwnraxQ9Pb0E4bUjPCrpDskr833DLn70=",
+        "lastModified": 1798474746,
+        "narHash": "sha256-dJj/btaBdpzbwEmNAnqmtx2uONmy0mdwIGvB6U8gw+k=",
         "owner": "ErikFrankling",
         "repo": "quickshell",
-        "rev": "98159ee9bbdde9240eb07e30e2f74a32a0c107a0",
+        "rev": "0097261b92b7de022c06025f0c73c43ea0e90b35",
         "type": "github"
       },
       "original": {
