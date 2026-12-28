@@ -426,6 +426,13 @@ in
       (final: prev: {
         below = prev.below.overrideAttrs (old: {
           buildInputs = (old.buildInputs or [ ]) ++ [ final.zstd ];
+          # nix-update-doctor: 2026-12-28 the newest nixpkgs' clang rejects
+          # the CO-RE `mm_struct___pre62` pointer in below's exitstat.bpf.c
+          # (-Wincompatible-pointer-types is an error now); the flavor cast
+          # is intended there. Remove when nixpkgs/below fix it.
+          env = (old.env or { }) // {
+            NIX_CFLAGS_COMPILE = toString (old.env.NIX_CFLAGS_COMPILE or "") + " -Wno-incompatible-pointer-types";
+          };
         });
       })
     ];
