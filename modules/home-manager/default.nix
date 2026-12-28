@@ -107,6 +107,8 @@ in
     vercel
     # Vakna's CLI (`vakna auth login` once per machine).
     (pkgs.callPackage ../../packages/vakna.nix { })
+    # Boat's CLI, boat.dev (`boat login` once per machine).
+    (pkgs.callPackage ../../packages/boat.nix { })
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
