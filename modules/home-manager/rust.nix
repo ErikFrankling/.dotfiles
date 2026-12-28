@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, otherPkgs, ... }:
 
 let
   # Cargo never deletes old build output, so target/ dirs only grow: every
@@ -10,7 +10,10 @@ let
     # find each project's target dir). Toolchains still come from dev shells.
     runtimeInputs = [
       pkgs.cargo
-      pkgs.cargo-sweep
+      # nix-update-doctor: 2026-12-28 nixpkgs unstable removed cargo-sweep
+      # (abandoned upstream); stable still has 0.7.0. Move to cargo-clean-all
+      # if stable drops it too.
+      otherPkgs.pkgsStable.cargo-sweep
       pkgs.coreutils
       pkgs.findutils
     ];
