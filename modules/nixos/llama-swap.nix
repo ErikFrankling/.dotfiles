@@ -104,9 +104,8 @@ in
         };
       };
 
-      # Loaded at startup, so the first read-aloud after a restart or rebuild
-      # does not wait ~20 s for the summary model.
-      hooks.on_startup.preload = [ "read-aloud-summary" ];
+      # Not preloaded since 2026-12-29: T3's read-aloud, which kept it warm, was removed.
+      # hooks.on_startup.preload = [ "read-aloud-summary" ];
 
       models = {
         "read-aloud-summary" = {

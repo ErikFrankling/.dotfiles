@@ -9,7 +9,7 @@
 }:
 
 {
-  services.local-stt.enable = true;
+  # services.local-stt.enable = true; # off 2026-12-29: served only the T3 fork's removed dictation
 
   # Removed 2026-11-11: the pc no longer has remote access to the work laptop
   # (hosts/samsung-ablo/configuration.nix turns sshd off).
@@ -92,7 +92,7 @@
     # ../../modules/nixos/laptop.nix
     ../../modules/nixos/mullvad.nix
     ../../modules/nixos/dev-preview.nix
-    ../../modules/nixos/local-stt.nix
+    # ../../modules/nixos/local-stt.nix # see services.local-stt above; recordings stay in /var/lib/local-stt
     ../../modules/nixos/desktop.nix
     ../../modules/nixos/1password.nix
     # Was disabled for a while: under getty autologin PAM never unlocked the

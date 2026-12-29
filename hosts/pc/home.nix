@@ -208,7 +208,7 @@ in
     ../../modules/home-manager/t3-android-release # Android release of the T3 fork without GitHub Actions
     ../../modules/home-manager/bro
     ../../modules/home-manager/ponytail # smallest-complete-change skills for every harness
-    ../../modules/home-manager/t3-dictation-hook.nix # Enter sends a T3 dictation while it records
+    # ../../modules/home-manager/t3-dictation-hook.nix # off 2026-12-29: the T3 fork's dictation was removed for upstream's own
     ../../modules/home-manager/calendar # calendar-next: the next 24 hours of Erik's calendar
     ../../modules/home-manager/wake-speaker.nix # the wake-up alarm plays on the JBL through this PC
     ../../modules/home-manager/wake-desktop # PC desktop app for solving wake-up alarm math challenges
@@ -333,15 +333,6 @@ in
         "CODEX_HOME=${t3CodexHome}"
         # LAN/VPN-only deployment: serve without pairing, cookies, or tokens.
         "T3CODE_UNSAFE_NO_AUTH=1"
-        # Android dictation uploads AAC; the fork decodes it for local-stt.
-        "T3CODE_FFMPEG=${lib.getExe pkgs.ffmpeg-headless}"
-        # Read aloud: small voice = Kokoro on the homelab GTX 1060 (af_heart,
-        # 1.2x), big voice = Higgs through llama-swap (erik, 1.0x). The other
-        # defaults (summary model, Higgs) live in the fork; see
-        # research/read-aloud/2026-10-18.
-        "T3CODE_READ_ALOUD_SMALL_TTS_URL=https://kokoro.erikfrankling.duckdns.org/v1/audio/speech"
-        "T3CODE_READ_ALOUD_SMALL_VOICE=af_heart"
-        "T3CODE_READ_ALOUD_SMALL_SPEED=1.2"
         # Native push to Erik's T3 app (the fork's apps/server/src/erikPush.ts):
         # agents' notify-erik / Executor notify send through /api/push/send.
         "T3CODE_FCM_SERVICE_ACCOUNT_FILE=/run/secrets/t3code-fcm-service-account"

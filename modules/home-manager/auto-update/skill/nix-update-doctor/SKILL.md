@@ -177,8 +177,8 @@ not repaired at length; the update matters more.
 
 Erik runs his own fork: `github.com/ErikFrankling/t3code`, branch `erik/main`,
 pinned as the `t3code-src` flake input and built by `overlays/t3code.nix`. It
-is a handful of commits (dictation, Android dictation and read aloud, no-auth
-mode, a desktop keyring fix) on top of the newest upstream
+is a stack of commits (no-auth mode, a desktop keyring fix, phone push and
+self-updates, usage-limit failover, the Lobby provider) on top of the newest upstream
 **nightly tag**
 (`v<version>-nightly.<date>.<n>` in `pingdotgg/t3code`). It follows nightlies,
 not every commit on `main`, so each daily rebase stays small.
@@ -247,8 +247,7 @@ too, with the same message at 50 minutes (`nix-nightly elapsed` works in this
 clone); a big rebase is a justified reason to take long.
 
 This session runs on Sonnet. Conflict work on a big rebase (conflicts in more
-than about five files, or any in the mobile voice, dictation or read-aloud
-code) goes to Opus: `delegate_task` it with the whole brief, or hand the job
+than about five files, or many in `apps/mobile`) goes to Opus: `delegate_task` it with the whole brief, or hand the job
 to the Opus follow-up session above.
 
 Do the steps below yourself, in order. Report in the summary with the cause
@@ -271,7 +270,15 @@ first, as in step 7 of the run.
    upstream's code and re-apply the fork's intent, read from the fork commit's
    message (`git show REBASE_HEAD`). Where upstream rewrote something the fork
    extends, port the fork's behaviour onto upstream's new design instead of
-   forcing the old code back. Read `docs/local-dictation.md` first. If upstream now does something a fork
+   forcing the old code back.
+   **The fork has no voice features** (Erik, 2026-12-29: "delete all my patches
+   of the voice stuff"; upstream has its own dictation and read aloud). The old
+   voice commits are still in the history, undone by "feat!: remove the fork's
+   voice features". When one conflicts, take upstream's side or skip it; never
+   port it. After the rebase, upstream's voice code must be unchanged:
+   `git diff <tag> HEAD -- apps/mobile/src/features/voice-input
+   apps/web/src/speech apps/server/src/speech packages/client-runtime/src/voice-input`
+   prints nothing. If upstream now does something a fork
    commit did, drop that commit (`git rebase --skip`). For `pnpm-lock.yaml`
    take the upstream side at each stop and regenerate it in step 5; for
    `apps/web/src/routeTree.gen.ts` take upstream's and regenerate it.
@@ -288,10 +295,9 @@ first, as in step 7 of the run.
    onto <tag>"); compare with the same suite on the bare upstream tag to tell
    fork breakage from upstream's own. Never ship a failing tree, and never
    stop because of one: fix it, or hand over to the follow-up session.
-6. When the rebase touched mobile code, prove dictation and voice mode on the
-   emulator yourself (`heavy emulator start`; the brain's "T3 phone voice mode
-   ... emulator proof" and "T3 Android: emulator proof on the shared homelab
-   emulator" entries have the recipe). Never open a window on Erik's monitors
+6. When the rebase touched mobile code, prove the changed screens on the
+   emulator yourself (`heavy emulator start`; the brain's "T3 Android: emulator proof on the shared homelab
+   emulator" entry has the recipe). Never open a window on Erik's monitors
    (DP-3, HDMI-A-1).
 7. Force-push `erik/main` (`--force-with-lease`); the backup tag stays.
 8. In the dotfiles clone: `nix flake update t3code-src`, set `version` in

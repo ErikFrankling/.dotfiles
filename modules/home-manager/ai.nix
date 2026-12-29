@@ -29,7 +29,6 @@ let
     text = ''
       new=$1
       hyprctl=/run/current-system/sw/bin/hyprctl
-      t3=${pkgs.t3code}/bin/t3
       for _ in $(seq 1 360); do
         pid=$(pgrep -u "$USER" -f -- "electron --password-store=basic /nix/store/.*-t3code-unwrapped-" | head -1 || true)
         # Closed, or already on the new package: nothing to do.
@@ -41,8 +40,7 @@ let
         [ -n "$signature" ] || exit 0
         export HYPRLAND_INSTANCE_SIGNATURE=$signature
         focused=$("$hyprctl" activewindow -j 2>/dev/null | jq -r '.class // ""' || true)
-        recording=$("$t3" app dictation --status 2>/dev/null | jq -r '.recording // false' || echo false)
-        if [ "$focused" != com.t3tools.T3Code ] && [ "$recording" != true ]; then
+        if [ "$focused" != com.t3tools.T3Code ]; then
           # Electron takes light or dark from the portal once, at start.
           if [ "$(dconf read /org/gnome/desktop/interface/color-scheme)" = "'prefer-dark'" ] \
             && ! busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
@@ -369,7 +367,7 @@ in
   #   '';
   # };
 
-  # Package the pinned source fork with local dictation and deployment auth;
+  # Package the pinned source fork with deployment auth;
   # reuse nixpkgs master's T3 build recipe and resource-monitor sidecar.
   nixpkgs.overlays = [
     (import ../../overlays/t3code.nix {
@@ -380,13 +378,12 @@ in
   ];
 
   # The desktop app serves its UI from its own package, so a deploy only reaches
-  # an open window once it starts again (Erik kept getting the old full-screen
-  # dictation after the 2026-10-23 deploy). After a rebuild that changed the
+  # an open window once it starts again. After a rebuild that changed the
   # package, a deferred job relaunches the window, but only at a calm moment:
-  # T3 not focused (he is not typing in it) and nothing dictating. It launches
+  # T3 not focused (he is not typing or dictating in it). It launches
   # through Hyprland and first makes sure the desktop portal reports the dark
   # scheme dconf asks for: on 2026-10-23 the portal was stuck on "no preference"
-  # and a relaunch came up light. Drafts and paused dictations survive it.
+  # and a relaunch came up light. Drafts survive it.
   home.activation.relaunchT3Desktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     new=$(${pkgs.nix}/bin/nix-store -qR ${pkgs.t3code} | ${pkgs.gnugrep}/bin/grep -m1 -- -t3code-unwrapped- || true)
     pid=$(${pkgs.procps}/bin/pgrep -u "$USER" -f -- "electron --password-store=basic /nix/store/.*-t3code-unwrapped-" | head -1 || true)
