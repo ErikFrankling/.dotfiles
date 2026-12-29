@@ -1,0 +1,4 @@
+[capy]
+src.webpage = "https://downloads.capy.ai/stable/latest-linux.yml"
+src.regex = 'version: (\S+)'
+fetch.url = "https://downloads.capy.ai/stable/capy-$ver-x86_64.AppImage"

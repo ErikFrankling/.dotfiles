@@ -58,7 +58,9 @@
     nix-matlab.inputs.nixpkgs.follows = "nixpkgs";
 
     # Cua Driver: computer-use driver (accessibility trees, window capture,
-    # element actions) for agents on the agent monitor. Pinned to a release tag.
+    # element actions) for agents on the agent monitor. Pinned to a release tag,
+    # not updated daily: every agent's computer use runs on it. Look again when
+    # it misbehaves or a nixpkgs update breaks it.
     # Keep it at v0.35.0 or later: older builds open a private AT-SPI socket to
     # every accessible app, and each session leaks 3 pidfds into those apps.
     cua.url = "github:trycua/cua/cua-driver-rs-v0.38.0";
@@ -85,6 +87,8 @@
     # ericsson-tools.url = "git+https://github.com/ErikFrankling/ericsson-tools.git";
     # ericsson-tools.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Not updated daily: it installs the boot loader, so a bad version can leave
+    # a machine that does not boot. Look again when a nixpkgs update breaks it.
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.1.0";
       # url = "github:nix-community/lanzaboote/v0.4.3"; # broke: sets boot.bootspec.enable, removed in recent nixpkgs
@@ -179,6 +183,11 @@
     # llamacpp-rocm.url = "github:hellas-ai/nix-strix-halo/feat/bootable-usb";
     # llamacpp-rocm.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Rex by its maker (Superlogical): the released binary. The lock records the
+    # release's own address, so it keeps working after newer ones.
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.inputs.nixpkgs.follows = "nixpkgs";
+
     batmon.url = "github:ErikFrankling/nvim";
 
     # Private NixOS additions (llama-swap models etc.). Local path while
@@ -256,13 +265,27 @@
 
       # USB installer for the samsung-ablo laptop (hosts/samsung-ablo/README.md):
       # nix build --no-link --print-out-paths .#samsung-ablo-installer-img
-      packages.${system}.samsung-ablo-installer-img =
-        (nixpkgs.lib.nixosSystem {
-          modules = [
-            ./hosts/samsung-ablo/installer.nix
-            { nixpkgs.hostPlatform = system; }
-          ];
-        }).config.system.build.images.raw-efi;
+      packages.${system} = {
+        samsung-ablo-installer-img =
+          (nixpkgs.lib.nixosSystem {
+            modules = [
+              ./hosts/samsung-ablo/installer.nix
+              { nixpkgs.hostPlatform = system; }
+            ];
+          }).config.system.build.images.raw-efi;
+
+        # One per packages/*.toml: the nightly job builds each by itself before
+        # it takes a new version.
+        boat = pkgs.callPackage ./packages/boat.nix { };
+        capy = pkgs.callPackage ./packages/capy.nix { };
+        factory-desktop = pkgs.callPackage ./packages/factory-desktop.nix {
+          inherit (inputs.llm-agents.packages.${system}) wrapBuddy;
+        };
+        reason-desktop = pkgs.callPackage ./packages/reason-desktop.nix { };
+        rex-tui = pkgs.callPackage ./packages/rex-tui.nix { };
+        vakna = pkgs.callPackage ./packages/vakna.nix { };
+        vercel = pkgs.callPackage ./packages/vercel.nix { };
+      };
 
       nixosConfigurations = nixpkgs.lib.genAttrs [ "vm" "pc" "framework" "wsl" "samsung-ablo" ] (
         hostName:

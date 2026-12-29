@@ -1,0 +1,17 @@
+{
+    "factory-desktop": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "factory-desktop",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-Qy298NIXEmMHs8AFGsPd7Cr6TId4a1QREbmy9khTDPM=",
+            "type": "url",
+            "url": "https://downloads.factory.ai/factory-desktop/releases/1.42.0/linux/x64/factory-desktop_1.42.0_amd64.deb"
+        },
+        "version": "1.42.0"
+    }
+}

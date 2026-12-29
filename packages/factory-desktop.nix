@@ -5,11 +5,11 @@
 # binary, which patchelf breaks, so it gets llm-agents' wrapBuddy (the same
 # fix llm-agents uses for its droid); the Electron files get autoPatchelf.
 # Its updater finds neither a script nor a .deb install in the store and
-# stays off: update by bumping version and hash (LATEST below).
+# stays off: factory-desktop.toml has version and hash, updated by the nightly job.
 {
   lib,
   stdenv,
-  fetchurl,
+  callPackage,
   dpkg,
   autoPatchelfHook,
   makeWrapper,
@@ -45,15 +45,12 @@
   xdg-utils,
 }:
 
-stdenv.mkDerivation rec {
-  pname = "factory-desktop";
-  # https://downloads.factory.ai/factory-desktop/LATEST
-  version = "1.23.0";
-
-  src = fetchurl {
-    url = "https://downloads.factory.ai/factory-desktop/releases/${version}/linux/x64/factory-desktop_${version}_amd64.deb";
-    sha256 = "03qsnb0ap2i2qbiv4222f9b1xsa8y7x3w0jaj559k21ssrr8dq2r";
-  };
+stdenv.mkDerivation {
+  inherit ((callPackage ./_sources/factory-desktop/generated.nix { }).factory-desktop)
+    pname
+    version
+    src
+    ;
 
   nativeBuildInputs = [
     dpkg

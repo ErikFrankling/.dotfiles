@@ -1,0 +1,32 @@
+{
+    "vakna-amd64": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "vakna-amd64",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-uGSasFC0+zCx0aV8ggUpo29VXKWztGA7T6TTLIBaab4=",
+            "type": "url",
+            "url": "https://get.vakna.com/cli/0.0.1-main.20261223153305/vakna-linux-amd64"
+        },
+        "version": "0.0.1-main.20261223153305"
+    },
+    "vakna-arm64": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "vakna-arm64",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-BeW3mBmOwYRMXJIUjGLA5ydnOlAl4oVMz4+ophXgVsM=",
+            "type": "url",
+            "url": "https://get.vakna.com/cli/0.0.1-main.20261223153305/vakna-linux-arm64"
+        },
+        "version": "0.0.1-main.20261223153305"
+    }
+}

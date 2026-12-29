@@ -1,18 +1,15 @@
 {
   lib,
   appimageTools,
-  fetchurl,
+  callPackage,
 }:
 let
-  pname = "reason-desktop";
-  version = "0.1.123";
-  src = fetchurl {
-    name = "Reason-${version}-x86_64.AppImage";
-    # The public endpoint serves the current Linux release via a signed URL.
-    # Update the version and hash together when Reason publishes a new release.
-    url = "https://reason.bot/api/desktop-download?os=linux&arch=x64&package=appimage";
-    hash = "sha256-bkKOhi7tLl/yKPczHXtiY6i9+ZP3a8vk/unDP3JayFc=";
-  };
+  # Version and hash: reason-desktop.toml, updated by the nightly job.
+  inherit ((callPackage ./_sources/reason-desktop/generated.nix { }).reason-desktop)
+    pname
+    version
+    src
+    ;
   contents = appimageTools.extract { inherit pname version src; };
 in
 appimageTools.wrapType2 {

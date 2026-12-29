@@ -1,0 +1,4 @@
+[rex-tui]
+src.github = "zzwong/rex-ox"
+src.prefix = "v"
+fetch.url = "https://github.com/zzwong/rex-ox/releases/download/v$ver/rex-ox-$ver-linux-x86_64.tar.gz"

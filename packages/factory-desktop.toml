@@ -1,0 +1,4 @@
+[factory-desktop]
+src.webpage = "https://downloads.factory.ai/factory-desktop/LATEST"
+src.regex = '(\S+)'
+fetch.url = "https://downloads.factory.ai/factory-desktop/releases/$ver/linux/x64/factory-desktop_$ver_amd64.deb"

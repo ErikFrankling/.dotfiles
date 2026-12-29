@@ -132,8 +132,8 @@ is a bug to analyze, not something to wait out.
 The machines update themselves; nothing compiles on them.
 
 - **01:00, PC:** `nix-nightly-prebuild.timer` runs `nix-nightly prebuild`, no
-  agent: it updates every input except `t3code-src` in its own clone and
-  builds both closures on the homelab (110 minutes at most), so slow compiles
+  agent: it updates every input except `t3code-src` and the pinned downloads
+  (`packages/*.toml`, next section) in its own clone and builds both closures on the homelab (110 minutes at most), so slow compiles
   are done and failures are known before the session starts. Result in
   `~/.local/state/nix-nightly/prebuild/result`.
 - **03:00, PC:** `nix-nightly.timer` starts a T3 Code session in its own clone
@@ -209,6 +209,28 @@ The machines update themselves; nothing compiles on them.
   `modules/home-manager/auto-update/` (nightly job, both skills).
 - Logs: `journalctl --user -u auto-update`, `~/.local/state/auto-update/`,
   `~/.local/state/nix-nightly/`, and the nightly thread in T3 Code.
+
+### Every Dependency Updates Daily (Erik, 2026-12-29)
+
+- **Look for a maintained flake first:** llm-agents.nix, then the maker's own
+  flake, then nixpkgs. Check that it is the same program, how many days it lags
+  behind releases, and who keeps it. A flake input updates every night by itself.
+- **No good flake: add it to nvfetcher.** Never write a version and hash by hand.
+  1. `packages/NAME.toml` says where the newest version is and what to download
+     (copy a neighbour; one file per program, all its platforms in it).
+  2. `nix run nixpkgs#nvfetcher -- -c packages/NAME.toml -o packages/_sources/NAME`,
+     and commit what it writes. Never edit `packages/_sources`.
+  3. `packages/NAME.nix` takes `version` and `src` from there, and `flake.nix`
+     lists it under `packages`, so the nightly can build it by itself.
+- **Never pin a hash on an address that always serves the newest file**, unless
+  it is in a `packages/*.toml`: the pin breaks at the next release.
+- **Held back on purpose** (patched source, live service, boot loader, a model):
+  a comment at the pin with the reason and when to look again.
+- **Check that a new one is covered:** a flake input is in `flake.lock` with no
+  tag or commit in its URL. For a `packages/NAME.toml`, put an older version in
+  both files of `packages/_sources/NAME`, commit, run `nix-nightly pins` on the PC
+  and see `pins: NAME old -> new`; then drop that commit. `FAILED` means it is
+  not covered.
 
 ---
 

@@ -1,0 +1,6 @@
+# This address always serves the newest release, so the old hash breaks as soon as Reason ships one.
+[reason-desktop]
+src.httpheader = "https://reason.bot/api/desktop-download?os=linux&arch=x64&package=appimage"
+src.regex = '/stable/([0-9.]+)/'
+fetch.url = "https://reason.bot/api/desktop-download?os=linux&arch=x64&package=appimage"
+url.name = "Reason-$ver-x86_64.AppImage"

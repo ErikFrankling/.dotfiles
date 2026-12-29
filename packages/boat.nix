@@ -1,5 +1,5 @@
 {
-  fetchurl,
+  callPackage,
   installShellFiles,
   lib,
   makeWrapper,
@@ -7,29 +7,19 @@
 }:
 
 let
-  sources = {
-    x86_64-linux = {
-      arch = "x64";
-      hash = "sha256-tABCKS6k14Ah/IK5XZV1uyWkVcXHSqnArNsRByK+XAo=";
-    };
-    aarch64-linux = {
-      arch = "arm64";
-      hash = "sha256-zlDfNEEFrehu63Nsw/95gmDXdIJswebtSuAvxX/r5N8=";
-    };
+  # Version and hashes: boat.toml, updated by the nightly job.
+  sources = callPackage ./_sources/boat/generated.nix { };
+  platforms = {
+    x86_64-linux = sources.boat-x64;
+    aarch64-linux = sources.boat-arm64;
   };
   source =
-    sources.${stdenvNoCC.hostPlatform.system}
+    platforms.${stdenvNoCC.hostPlatform.system}
       or (throw "boat: unsupported platform ${stdenvNoCC.hostPlatform.system}");
 in
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation {
   pname = "boat";
-  version = "1.0.207";
-
-  # Where https://boat.dev/api/boat/cli/download redirects to.
-  src = fetchurl {
-    url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v${finalAttrs.version}/boat-linux-${source.arch}";
-    inherit (source) hash;
-  };
+  inherit (source) version src;
 
   dontUnpack = true;
   dontBuild = true;
@@ -58,7 +48,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     homepage = "https://boat.dev";
     license = lib.licenses.unfree;
     mainProgram = "boat";
-    platforms = builtins.attrNames sources;
+    platforms = builtins.attrNames platforms;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-})
+}

@@ -93,6 +93,7 @@ let
       pkgs.curl
       pkgs.websocat
       pkgs.systemd
+      pkgs.nvfetcher
     ];
     text = ''
       attr() { echo ".#nixosConfigurations.$1.config.system.build.toplevel"; }
@@ -172,6 +173,36 @@ let
         # shellcheck disable=SC2086 # one word per input
         nix flake update $inputs
       }
+      # The downloads no flake covers (packages/*.toml), each by itself: a
+      # program whose lookup, download or build fails, that would go back to
+      # an older version, or whose platforms differ keeps its old entry and
+      # never stops the others. That is why each has a file of its own: with
+      # one shared file, one held program whose old download is gone fails
+      # every run. 15 minutes for all of them, 5 per step.
+      update_pins() {
+        local deadline toml p src old new
+        deadline=$(( $(date +%s) + 900 ))
+        for toml in packages/*.toml; do
+          p=$(basename "$toml" .toml)
+          src=packages/_sources/$p
+          old=$(jq -r '.[].version' "$src/generated.json" 2> /dev/null | sort -u || true)
+          new=""
+          # Built here, not on the homelab: these only repack a download, and
+          # a builder that is down must not hold them back.
+          if [ "$(date +%s)" -lt "$deadline" ] \
+            && timeout -k 10 5m nvfetcher -c "$toml" -o "$src" \
+            && new=$(jq -r '.[].version' "$src/generated.json" | sort -u) \
+            && [ "$(printf '%s\n' "$old" "$new" | sort -uV | tail -n 1)" = "$new" ] \
+            && { git diff --quiet -- "$src" \
+              || timeout -k 10 5m nix build --no-link --builders "" ".#$p"; }; then
+            git add "$src"
+            [ "$old" = "$new" ] || echo "pins: $p $old -> $new"
+          else
+            git checkout --quiet -- "$src" || true
+            echo "pins: $p FAILED, stays at $old (tried: $(xargs <<< "''${new:-lookup or download failed}"))"
+          fi
+        done
+      }
 
       case "''${1:-}" in
         elapsed)
@@ -208,13 +239,29 @@ let
             echo "== no usable prebuild (none tonight, or main's flake.lock changed since); updating now"
             update_inputs
           fi
-          if git diff --quiet flake.lock; then
-            echo "== flake.lock unchanged"
+          # HEAD of the prebuild's clone is its update commit, on top of main.
+          if [ "$used" = 1 ] \
+            && [ "$(git rev-parse HEAD:packages)" = "$(git -C ${prebuildDir}/dotfiles rev-parse HEAD~1:packages)" ]; then
+            cp -r ${prebuildDir}/dotfiles/packages/_sources/. packages/_sources/
           else
-            git commit -q -m "Update flake inputs" flake.lock
+            update_pins
+          fi
+          if git diff --quiet HEAD -- flake.lock packages/_sources; then
+            echo "== flake.lock and packages/_sources unchanged"
+          else
+            git commit -q -m "Update flake inputs" -- flake.lock packages/_sources
             git log --oneline -1
             [ "$used" = 1 ] || echo "== not prebuilt: run nix-nightly plan before the build"
           fi
+          ;;
+
+        pins)
+          # Only the pinned downloads, for a run by hand; commits nothing.
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "working tree is dirty; start from a clean checkout" >&2
+            exit 2
+          fi
+          update_pins
           ;;
 
         prebuild)
@@ -222,6 +269,9 @@ let
           # build both hosts on the homelab, so the 03:00 session finds the
           # result cached, or knows at once what broke.
           export GIT_SSH_COMMAND="ssh -o BatchMode=yes"
+          # The updates below take their time from the build's, so that all of
+          # it still ends before the 03:00 session.
+          start=$(date +%s)
           dir=${prebuildDir}/dotfiles
           mkdir -p ${prebuildDir}
           retire_log ${prebuildDir}/result
@@ -240,13 +290,14 @@ let
               | tee "$res"
             exit 0
           fi
+          plog=$(fresh_log ${prebuildDir}/pins.log)
+          update_pins > "$plog" 2>&1
           git -c user.name=nix-nightly -c user.email=nix-nightly@localhost \
-            commit -q --allow-empty -m "prebuild $(date +%F)" flake.lock
+            commit -q --allow-empty -m "prebuild $(date +%F)" -- flake.lock packages/_sources
           cp flake.lock ${prebuildDir}/flake.lock
-          start=$(date +%s)
           status=0
           blog=$(fresh_log ${prebuildDir}/build.log)
-          NIX_NIGHTLY_QUIET=1 NIX_NIGHTLY_BUILD_MINUTES=${toString prebuildTimeoutMinutes} \
+          NIX_NIGHTLY_QUIET=1 NIX_NIGHTLY_BUILD_MINUTES=$(( ${toString prebuildTimeoutMinutes} - ($(date +%s) - start) / 60 )) \
             "$0" build > "$blog" 2>&1 || status=$?
           took=$(( ($(date +%s) - start) / 60 ))
           logs=${stateDir}/$(prefix_for "$dir")
@@ -260,6 +311,7 @@ let
                    | cut -c1-300 | sed 's/^/  /' || true
                  echo "  full logs: $blog, $logs-<host>.log (links into ${stateDir}/logs)" ;;
             esac
+            grep '^pins: ' "$plog" || true
           } > "$(fresh_log ${prebuildDir}/result)"
           cat ${prebuildDir}/result
           ;;
@@ -472,7 +524,7 @@ let
           ;;
 
         *)
-          echo "usage: nix-nightly update | plan | build | elapsed | notify <message> | prebuild | checkpoint <clone> <label>" >&2
+          echo "usage: nix-nightly update | pins | plan | build | elapsed | notify <message> | prebuild | checkpoint <clone> <label>" >&2
           exit 2
           ;;
       esac

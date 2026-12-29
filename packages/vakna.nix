@@ -1,5 +1,5 @@
 {
-  fetchurl,
+  callPackage,
   installShellFiles,
   lib,
   makeWrapper,
@@ -7,28 +7,19 @@
 }:
 
 let
-  sources = {
-    x86_64-linux = {
-      arch = "amd64";
-      hash = "sha256-o++dXBZr2jp56TljNjSR+95IpKThfMyB8b4fulVt95o=";
-    };
-    aarch64-linux = {
-      arch = "arm64";
-      hash = "sha256-EoyKgdNCyLyAgnW7+Lx/FkxhnOuJ8Mb/FzUoY3svvd0=";
-    };
+  # Version and hashes: vakna.toml, updated by the nightly job.
+  sources = callPackage ./_sources/vakna/generated.nix { };
+  platforms = {
+    x86_64-linux = sources.vakna-amd64;
+    aarch64-linux = sources.vakna-arm64;
   };
   source =
-    sources.${stdenvNoCC.hostPlatform.system}
+    platforms.${stdenvNoCC.hostPlatform.system}
       or (throw "vakna: unsupported platform ${stdenvNoCC.hostPlatform.system}");
 in
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation {
   pname = "vakna";
-  version = "0.0.1-main.20261218163424";
-
-  src = fetchurl {
-    url = "https://get.vakna.com/cli/${finalAttrs.version}/vakna-linux-${source.arch}";
-    inherit (source) hash;
-  };
+  inherit (source) version src;
 
   dontUnpack = true;
   dontBuild = true;
@@ -56,7 +47,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     homepage = "https://vakna.com";
     license = lib.licenses.unfree;
     mainProgram = "vakna";
-    platforms = builtins.attrNames sources;
+    platforms = builtins.attrNames platforms;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-})
+}

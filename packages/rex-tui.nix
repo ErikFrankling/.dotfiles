@@ -1,18 +1,13 @@
 {
   lib,
   stdenv,
-  fetchurl,
+  callPackage,
   autoPatchelfHook,
 }:
 
-stdenv.mkDerivation (finalAttrs: {
-  pname = "rex-tui";
-  version = "1.3.1";
-
-  src = fetchurl {
-    url = "https://github.com/zzwong/rex-ox/releases/download/v${finalAttrs.version}/rex-ox-${finalAttrs.version}-linux-x86_64.tar.gz";
-    hash = "sha256-7M5T1tWkS7bGG2QiSB2sx9SdQvbOp4twHND6wFXaqKU=";
-  };
+stdenv.mkDerivation {
+  # Version and hash: rex-tui.toml, updated by the nightly job.
+  inherit ((callPackage ./_sources/rex-tui/generated.nix { }).rex-tui) pname version src;
 
   nativeBuildInputs = [ autoPatchelfHook ];
   buildInputs = [ stdenv.cc.cc.lib ];
@@ -34,4 +29,4 @@ stdenv.mkDerivation (finalAttrs: {
     platforms = [ "x86_64-linux" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-})
+}

@@ -112,6 +112,7 @@ in
     # the store. Before 2026-11-18 it was a hand `voxtype setup` download in
     # ~/.local/share/voxtype/models; a host that never ran it (samsung-ablo)
     # crash-looped with "Model not found" and Super+E did nothing.
+    # Not updated daily: a chosen model, not a program. Look again when changing models.
     model.path = pkgs.linkFarm "parakeet-tdt-0.6b-v3" (
       lib.mapAttrsToList
         (name: hash: {

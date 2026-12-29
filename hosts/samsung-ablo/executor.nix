@@ -7,6 +7,7 @@
 let
   # Upstream ships a standalone Linux runtime; nixpkgs has no package for
   # Executor 2. Repack it unchanged and run through the host's nix-ld.
+  # Not updated daily: a live service on a beta line. Look again when 2.0.0 is out.
   executor = pkgs.stdenvNoCC.mkDerivation {
     pname = "executor-local";
     version = "2.0.0-beta.24";

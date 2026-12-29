@@ -1,0 +1,11 @@
+[boat-x64]
+src.github_tag = "ariana-dot-dev/agent-server"
+src.include_regex = 'boat-cli-v\d+\.\d+\.\d+'
+src.prefix = "boat-cli-v"
+fetch.url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v$ver/boat-linux-x64"
+
+[boat-arm64]
+src.github_tag = "ariana-dot-dev/agent-server"
+src.include_regex = 'boat-cli-v\d+\.\d+\.\d+'
+src.prefix = "boat-cli-v"
+fetch.url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v$ver/boat-linux-arm64"

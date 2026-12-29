@@ -1,0 +1,17 @@
+{
+    "rex-tui": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "rex-tui",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-lQ/kCy/uYn68xuNF2qDh5q8oU6kxa8IqZ0FuOPDWN9g=",
+            "type": "url",
+            "url": "https://github.com/zzwong/rex-ox/releases/download/v1.15.2/rex-ox-1.15.2-linux-x86_64.tar.gz"
+        },
+        "version": "1.15.2"
+    }
+}

@@ -24,6 +24,7 @@ let
 
   vanta = pkgs.stdenvNoCC.mkDerivation rec {
     pname = "vanta-device-monitor";
+    # Not updated daily: only the first install, the agent updates itself.
     version = "2.21.0";
     src = pkgs.fetchurl {
       url = "https://agent-downloads.vanta.com/targets/versions/${version}/vanta-amd64.deb";

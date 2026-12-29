@@ -1,0 +1,17 @@
+{
+    "reason-desktop": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "reason-desktop",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": "Reason-0.1.287-x86_64.AppImage",
+            "sha256": "sha256-dkQ8lIxX/MjLoSezptnIPCV5FOla265hdlI4OmobdAE=",
+            "type": "url",
+            "url": "https://reason.bot/api/desktop-download?os=linux&arch=x64&package=appimage"
+        },
+        "version": "0.1.287"
+    }
+}

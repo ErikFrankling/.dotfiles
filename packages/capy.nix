@@ -1,15 +1,11 @@
 {
   lib,
   appimageTools,
-  fetchurl,
+  callPackage,
 }:
 let
-  pname = "capy";
-  version = "0.11.1";
-  src = fetchurl {
-    url = "https://downloads.capy.ai/stable/capy-${version}-x86_64.AppImage";
-    hash = "sha256-ZCsWMBQT5CrMIMOpIx7BmGqYNQRe5cGGpxEOLYnwBA8=";
-  };
+  # Version and hash: capy.toml, updated by the nightly job.
+  inherit ((callPackage ./_sources/capy/generated.nix { }).capy) pname version src;
   contents = appimageTools.extract { inherit pname version src; };
 in
 appimageTools.wrapType2 {

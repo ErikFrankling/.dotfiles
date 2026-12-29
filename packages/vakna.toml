@@ -1,0 +1,9 @@
+[vakna-amd64]
+src.webpage = "https://get.vakna.com/cli/latest"
+src.regex = '(\S+)'
+fetch.url = "https://get.vakna.com/cli/$ver/vakna-linux-amd64"
+
+[vakna-arm64]
+src.webpage = "https://get.vakna.com/cli/latest"
+src.regex = '(\S+)'
+fetch.url = "https://get.vakna.com/cli/$ver/vakna-linux-arm64"

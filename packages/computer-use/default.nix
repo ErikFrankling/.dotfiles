@@ -14,6 +14,8 @@
   ffmpeg,
 }:
 let
+  # Not updated daily: the patches below are written against this commit. Look
+  # again when upstream supports Hyprland 0.57 itself.
   version = "0.1.3-unstable-2026-09-11";
   revision = "afcd3dc39d859f18c0ac13c90625becb4a45ef66";
   src = fetchFromGitHub {

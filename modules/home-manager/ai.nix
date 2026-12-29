@@ -85,13 +85,7 @@ let
       echo "No calm moment in 3 hours; leaving the window as it is"
     '';
   };
-  codexFromLlmAgents = inputs.llm-agents.packages.${system}.codex;
-  codexRelease = pkgs.callPackage ../../packages/codex-release.nix { };
-  codexCliUpstream =
-    if lib.versionOlder codexFromLlmAgents.version codexRelease.version then
-      codexRelease
-    else
-      codexFromLlmAgents;
+  codexCliUpstream = inputs.llm-agents.packages.${system}.codex;
   claudeCliUpstream = inputs.llm-agents.packages.${system}.claude-code;
   # Before Executor: each harness launched the computer-use MCP over stdio
   # itself. Computer use now reaches every agent through Executor instead.
@@ -255,6 +249,8 @@ let
         ;;
     esac
   '';
+  # Not updated daily: the substitutions below are written against this commit.
+  # Look again when nixpkgs' ydotool is newer than it, and drop the override.
   codexYdotool = pkgs.ydotool.overrideAttrs (_old: {
     version = "2025-12-22";
     src = pkgs.fetchFromGitHub {

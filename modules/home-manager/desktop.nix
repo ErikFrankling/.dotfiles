@@ -9,7 +9,7 @@
 }:
 
 let
-  rex = pkgs.callPackage ../../packages/rex.nix { };
+  rex = inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default;
   rexTui = pkgs.callPackage ../../packages/rex-tui.nix { };
 in
 {

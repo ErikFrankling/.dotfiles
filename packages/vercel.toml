@@ -1,0 +1,4 @@
+[vercel]
+src.webpage = "https://registry.npmjs.org/@vercel/vc-native-linux-x64/latest"
+src.regex = '"version":"([0-9.]+)"'
+fetch.url = "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-$ver.tgz"

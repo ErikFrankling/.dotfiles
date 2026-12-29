@@ -8,29 +8,6 @@
   ...
 }:
 
-let
-  # Vercel CLI: nixpkgs removed nodePackages.vercel (2026-03); repack the
-  # official standalone Linux x64 binary and run it through the host's nix-ld.
-  # Wrap with --set-default SSL_CERT_FILE because ca-distrust.nix sets
-  # NODE_OPTIONS=--use-openssl-ca globally and the prebuilt binary's OpenSSL
-  # looks for /etc/ssl/cert.pem (absent on NixOS) if SSL_CERT_FILE is unset.
-  vercel = pkgs.stdenvNoCC.mkDerivation {
-    pname = "vercel-cli";
-    version = "68.6.0";
-    src = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-68.6.0.tgz";
-      hash = "sha512-ogm93LedFIhHhMsi+3SPUYXsZtEqtSAsg48tzaFy4OEDedY1IW0j0WjTo+eKURKGbHz4RdRTTAzYC6mvQe20KA==";
-    };
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    installPhase = ''
-      mkdir -p $out/bin
-      install -m755 bin/vercel $out/bin/vercel
-      wrapProgram $out/bin/vercel --set-default SSL_CERT_FILE /etc/ssl/certs/ca-bundle.crt
-      ln -s vercel $out/bin/vc
-    '';
-    dontFixup = true;
-  };
-in
 {
   imports = [
     # ./nixvim
@@ -104,7 +81,7 @@ in
     # Google Cloud's CLI (`gcloud`, `gsutil`, `bq`); its login lives in ~/.config/gcloud.
     google-cloud-sdk
     # Vercel's CLI (`vercel`, `vc`); its login lives in ~/.local/share/com.vercel.cli.
-    vercel
+    (pkgs.callPackage ../../packages/vercel.nix { })
     # Vakna's CLI (`vakna auth login` once per machine).
     (pkgs.callPackage ../../packages/vakna.nix { })
     # Boat's CLI, boat.dev (`boat login` once per machine).

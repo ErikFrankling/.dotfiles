@@ -1,0 +1,32 @@
+{
+    "boat-arm64": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "boat-arm64",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-Q0FYIxg60WIymtugMvCUgeMcKFRzTt21mLLQX0AqC2Q=",
+            "type": "url",
+            "url": "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v1.0.210/boat-linux-arm64"
+        },
+        "version": "1.0.210"
+    },
+    "boat-x64": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "boat-x64",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-vfLAZa70jDGNiklNF3ddz5TAPrXuVGwrwJcw9o4+vEs=",
+            "type": "url",
+            "url": "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v1.0.210/boat-linux-x64"
+        },
+        "version": "1.0.210"
+    }
+}

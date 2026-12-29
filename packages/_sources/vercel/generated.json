@@ -1,0 +1,17 @@
+{
+    "vercel": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "vercel",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-fX6kEZQarvjtROG/q7v5itgmG76BwRbURqzkpBOqcMc=",
+            "type": "url",
+            "url": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.10.0.tgz"
+        },
+        "version": "69.10.0"
+    }
+}
