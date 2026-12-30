@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-30 01:05 (health-watch) — `alert/SystemdUnitFailed/pc/wayvnc-right` (since 22:51Z): same cause and blocker as 12-02..12-29. HDMI-A-1 still disconnected (only DP-3 connected), exits status 1 and crash-loops until the monitor returns. No new evidence, no repair, no retry. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-30 00:01 (health-watch) — `DiskAlmostFull`/`DiskFillingUp` samsung-ablo (/ 5.2% free) and pc `/mnt/data` (0.24% free, 2.3G) and pc `/` (89%, 195G free): same owners and blockers as 12-24..12-29 (laptop `ssh` banner timeout, unmeasurable from the pc, needs Erik on it; `/mnt/data` wasm-box/Erik data; pc `/` agent worktrees and Erik caches). k8s `/` is now 77% (163G free), no alert. No new evidence, no retry, nothing deleted. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-29 07:35 (health-watch) — `lan/kokoro-tts` 503, `search-sync`, `wayvnc-right`, samsung-ablo `T3CodeErrors`/`DiskAlmostFull`, pc `/mnt/data`: same k8s DiskPressure loop as 12-25..12-28 (node `/` 95%, 36G free); kokoro pod was already Running again, Gatus 200. Deleted only `Failed` leftover pods; `search-sync` failed on Onyx 503 during the pressure, restarted. Others unchanged (laptop unreachable, missing HDMI-A-1, `/mnt/data` is Erik/wasm-box data). Real fix needs Erik: bigger VM disk or smaller builder store. Housekeeping: own clone clean, no worktrees or `result` links.
