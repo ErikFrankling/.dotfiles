@@ -1574,11 +1574,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1798472141,
-        "narHash": "sha256-igGpD3YGYd1kpihptgdL871EkbdjZyzCgUxMK19xpP8=",
+        "lastModified": 1795872454,
+        "narHash": "sha256-36Lu+H0gISPiA/cywlYVUVzhXQEk+qBWEfwYyTsfzVE=",
         "owner": "peteonrails",
         "repo": "voxtype",
-        "rev": "8f6c97b32e8b77b1ddd2ea34c31ec160d8aea97b",
+        "rev": "2b5eca094089a4e02d8e496922467d1eb2e09194",
         "type": "github"
       },
       "original": {
