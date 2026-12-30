@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-30 06:10 (health-watch) — `alert/DiskFillingUp//dev/sda1/ext4/k8s` (/ under 20% free, since 04:53Z): warning only, node `/` 85% used, 108G free (no DiskPressure, no taint, `KubeletHasNoDiskPressure`); recovered from the 04:18 pressure by the kubelet reclaim. Same owner as 12-16..12-29 (builder store on the VM disk). No new evidence, so no retry, nothing deleted. Real fix unchanged, needs Erik: bigger VM disk or smaller builder store. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-30 01:05 (health-watch) — `alert/SystemdUnitFailed/pc/wayvnc-right` (since 22:51Z): same cause and blocker as 12-02..12-29. HDMI-A-1 still disconnected (only DP-3 connected), exits status 1 and crash-loops until the monitor returns. No new evidence, no repair, no retry. Housekeeping: own clone clean, no worktrees or `result` links.
 
 - 2026-12-30 00:01 (health-watch) — `DiskAlmostFull`/`DiskFillingUp` samsung-ablo (/ 5.2% free) and pc `/mnt/data` (0.24% free, 2.3G) and pc `/` (89%, 195G free): same owners and blockers as 12-24..12-29 (laptop `ssh` banner timeout, unmeasurable from the pc, needs Erik on it; `/mnt/data` wasm-box/Erik data; pc `/` agent worktrees and Erik caches). k8s `/` is now 77% (163G free), no alert. No new evidence, no retry, nothing deleted. Housekeeping: own clone clean, no worktrees or `result` links.
