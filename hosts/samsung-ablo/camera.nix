@@ -29,7 +29,15 @@ let
       "pic"
     ];
 
-    postUnpack = ''
+    postUnpack =
+      lib.optionalString (lib.versionAtLeast kernel.version "7.4") ''
+        # nix-update-doctor: 2026-12-30 Linux 7.4 passes a struct v4l2_subdev_client_info
+        # as the second argument of the pad ops set_fmt and get_selection (the
+        # build failed with "incompatible pointer type" on 7.4).
+        sed -i -E '/^static int sc200pc_(set_format|get_selection)\(/ s/struct v4l2_subdev \*sd,/struct v4l2_subdev *sd, const struct v4l2_subdev_client_info *ci,/' \
+          "$sourceRoot/sc200pc.c"
+      ''
+      + ''
       # Extract matching ipu-bridge.c from the exact kernel source so this
       # keeps working across linuxPackages_latest updates without network access.
       tar -xf ${kernel.src} --wildcards --strip-components=5 -C "$sourceRoot" \
