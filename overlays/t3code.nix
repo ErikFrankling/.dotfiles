@@ -21,7 +21,7 @@ in
         # nixpkgs_master now builds with Node 26 and pnpm 12 itself, so no nodejs override.
         t3codeBase.passthru.unwrapped.overrideAttrs (
           finalAttrs: oldAttrs: {
-            version = "0.1.18";
+            version = "0.1.19";
             # nixpkgs' capture-helper.nix and resource-monitor.nix build from
             # "${src.name}/native/...", which a flake input lacks; a flake input
             # unpacks to "source". Same store path, so the derivation is unchanged.
@@ -51,7 +51,7 @@ in
                 ;
               pnpm = otherPkgs.pkgsMaster.pnpm_12;
               fetcherVersion = 4;
-              hash = "sha256-SP474yBGb+SWHVFsaswe6Yq1cA5q9t9HJSY54HFtYxs=";
+              hash = "sha256-GsB37FtZM6aS/Ktn7a4IyuTm0XpNJsS1pVNJJcNmbLc=";
             };
 
             # node-pty ships a prebuilt pty.node that needs libstdc++ but has no
