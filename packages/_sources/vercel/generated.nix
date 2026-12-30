@@ -8,10 +8,10 @@
 {
   vercel = {
     pname = "vercel";
-    version = "69.10.0";
+    version = "69.11.0";
     src = fetchurl {
-      url = "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.10.0.tgz";
-      sha256 = "sha256-fX6kEZQarvjtROG/q7v5itgmG76BwRbURqzkpBOqcMc=";
+      url = "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.11.0.tgz";
+      sha256 = "sha256-AU4jUv5g0i4EfsY/n7qWCabTHIVbalSc2P2wXdXTx2Q=";
     };
   };
 }
