@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2026-12-31 06:30 (health-watch) — `alert/DiskFillingUp//dev/sda1/ext4/k8s` (/ under 20% free, since 05:09Z, warning): same k8s builder-store loop as 12-16..12-30. Re-measured once: `/` 84% used, 117G free of 697G, no taint, DiskPressure False. No new evidence, so no retry; nothing deleted. Real fix unchanged, needs Erik: bigger VM disk or smaller builder store. Housekeeping: own clone clean, no worktrees or `result` links.
+
 - 2026-12-31 00:10 (health-watch) — `alert/DiskAlmostFull` (/ 5.5% free, critical, since 12-30 16:31Z) and `DiskFillingUp` (since 17:16Z) on samsung-ablo: same laptop and blocker as 12-02..12-30. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs Erik on the laptop itself (docker cargo volumes, housekeeping skill). Housekeeping: own clone clean, no worktrees; only `result` link is the prebuild's own.
 
 - 2026-12-30 13:10 (health-watch) — `alert/DiskAlmostFull//dev/mapper/cryptroot/ext4/samsung-ablo` (/ 9.6% free, critical, since 11:53Z; `DiskFillingUp` since 12-29 19:43Z): same laptop and blocker as 12-02..12-30. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs a look on the laptop itself (docker cargo volumes, housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
