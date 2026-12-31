@@ -8,10 +8,10 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-AU4jUv5g0i4EfsY/n7qWCabTHIVbalSc2P2wXdXTx2Q=",
+            "sha256": "sha256-z5yOX8OnRG8eQbuExcGxMpX+S+nxgF6XPqmIouFxhIk=",
             "type": "url",
-            "url": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.11.0.tgz"
+            "url": "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-69.12.0.tgz"
         },
-        "version": "69.11.0"
+        "version": "69.12.0"
     }
 }

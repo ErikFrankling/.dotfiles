@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-qN9ePjWJtgp8vjbGHuziryHnBqkMPRO9gbQNoiLbwUQ=",
+            "sha256": "sha256-msdFRc99TO267jtSyThpsePYM/mZaARR6OsCIN9NSXY=",
             "type": "url",
-            "url": "https://get.vakna.com/cli/0.0.1-main.20261229234501/vakna-linux-amd64"
+            "url": "https://get.vakna.com/cli/0.0.1-main.20261230232820/vakna-linux-amd64"
         },
-        "version": "0.0.1-main.20261229234501"
+        "version": "0.0.1-main.20261230232820"
     },
     "vakna-arm64": {
         "cargoLock": null,
@@ -23,10 +23,10 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-IBk3FOhdENl48rWxIRlGm2gBxmuWry3G3shJIzMiqNk=",
+            "sha256": "sha256-wFTmwBQW+x1araDR30yUw4MiO+UmdKgC9Qbmr7xUzWw=",
             "type": "url",
-            "url": "https://get.vakna.com/cli/0.0.1-main.20261229234501/vakna-linux-arm64"
+            "url": "https://get.vakna.com/cli/0.0.1-main.20261230232820/vakna-linux-arm64"
         },
-        "version": "0.0.1-main.20261229234501"
+        "version": "0.0.1-main.20261230232820"
     }
 }
