@@ -8,10 +8,10 @@
 {
   capy = {
     pname = "capy";
-    version = "0.14.1";
+    version = "0.14.2";
     src = fetchurl {
-      url = "https://downloads.capy.ai/stable/capy-0.14.1-x86_64.AppImage";
-      sha256 = "sha256-LwEk0eaGtZMzsJqLZ4hWHN8CzLQcUIj1olJBThqq1XU=";
+      url = "https://downloads.capy.ai/stable/capy-0.14.2-x86_64.AppImage";
+      sha256 = "sha256-2K/UDNVvVQr3O+pd9ytigrl6bDpcM1EUViD+r8440FA=";
     };
   };
 }

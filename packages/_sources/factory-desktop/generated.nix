@@ -8,10 +8,10 @@
 {
   factory-desktop = {
     pname = "factory-desktop";
-    version = "1.42.0";
+    version = "1.44.1";
     src = fetchurl {
-      url = "https://downloads.factory.ai/factory-desktop/releases/1.42.0/linux/x64/factory-desktop_1.42.0_amd64.deb";
-      sha256 = "sha256-Qy298NIXEmMHs8AFGsPd7Cr6TId4a1QREbmy9khTDPM=";
+      url = "https://downloads.factory.ai/factory-desktop/releases/1.44.1/linux/x64/factory-desktop_1.44.1_amd64.deb";
+      sha256 = "sha256-XUIPnHzw6d1UxG33D9cuW55NcVG4nRgsjbl743SLEok=";
     };
   };
 }

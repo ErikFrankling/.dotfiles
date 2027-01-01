@@ -8,11 +8,11 @@
 {
   reason-desktop = {
     pname = "reason-desktop";
-    version = "0.1.296";
+    version = "0.1.301";
     src = fetchurl {
       url = "https://reason.bot/api/desktop-download?os=linux&arch=x64&package=appimage";
-      name = "Reason-0.1.296-x86_64.AppImage";
-      sha256 = "sha256-NDTjecMwT4gJH5AdFu6CDz82xlDG4XfBWwZOrXdkbto=";
+      name = "Reason-0.1.301-x86_64.AppImage";
+      sha256 = "sha256-jMrTlRgg5F1a9UCPW15BIwcrXsuWDRK9A8Ih0CLAK40=";
     };
   };
 }

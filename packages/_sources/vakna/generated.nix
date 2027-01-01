@@ -8,18 +8,18 @@
 {
   vakna-amd64 = {
     pname = "vakna-amd64";
-    version = "0.0.1-main.20261230232820";
+    version = "0.0.1-main.20261231005506";
     src = fetchurl {
-      url = "https://get.vakna.com/cli/0.0.1-main.20261230232820/vakna-linux-amd64";
-      sha256 = "sha256-msdFRc99TO267jtSyThpsePYM/mZaARR6OsCIN9NSXY=";
+      url = "https://get.vakna.com/cli/0.0.1-main.20261231005506/vakna-linux-amd64";
+      sha256 = "sha256-WIydR32dzl2ecjweUK9mXIYVsjE3K2L6xBfEAW7T7sc=";
     };
   };
   vakna-arm64 = {
     pname = "vakna-arm64";
-    version = "0.0.1-main.20261230232820";
+    version = "0.0.1-main.20261231005506";
     src = fetchurl {
-      url = "https://get.vakna.com/cli/0.0.1-main.20261230232820/vakna-linux-arm64";
-      sha256 = "sha256-wFTmwBQW+x1araDR30yUw4MiO+UmdKgC9Qbmr7xUzWw=";
+      url = "https://get.vakna.com/cli/0.0.1-main.20261231005506/vakna-linux-arm64";
+      sha256 = "sha256-S7QYeTNq1Zbio91m/PEpiTSuThUnDNtbc+DvxpfCm4c=";
     };
   };
 }
