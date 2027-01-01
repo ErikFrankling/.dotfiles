@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+
+- 2027-01-01 09:15 (health-watch) — `alert/DiskFillingUp//dev/sda1/ext4/k8s` (/ under 20% free, since 08:00Z, warning): same k8s builder-store loop as 12-16..12-31. Re-measured once: `/` 83% used, 121G free of 697G, no taint, DiskPressure False. No new evidence, so no retry; nothing deleted. Real fix unchanged, needs Erik: bigger VM disk or smaller builder store. Housekeeping: own clone clean, no worktrees; only `result` link is the prebuild's own.
 - 2027-01-01 01:35 (health-watch) — `alert/DiskAlmostFull//dev/nvme0n1p4/ext4/pc` (`/` 9.78% free, 173G of 1.8T, critical, since 00:17Z): same owners as 12-03/12-08 (Erik's `~/.cache` 64G, `~/.t3/worktrees` 15G with 119 thread worktrees left to T3 cleanup, wasm-box worktrees). `/mnt/data` 100% (2.3G free) is wasm-box/Erik data. No new evidence, nothing safe to delete: the 3 merged clean wasm-box worktrees only hold symlinks into shared `wbox-target`/`wbox-src` lanes (left per policy). No retry loop. Housekeeping: own clone clean, no worktrees or `result` links; 10 wasm-box worktrees dirty or unmerged, left.
 
 - 2026-12-31 10:10 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo` (/ under 20% free, since 08:54Z, warning): same laptop and blocker as 12-02..12-31. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs Erik on the laptop itself (docker cargo volumes, housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
