@@ -303,6 +303,8 @@ beyond the short rev, no log excerpts; the thread has the details.
 
 ## Incident log
 
+- 2027-01-02 13:55 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo` (/ under 20% free, since 12:39Z): same laptop and blocker as 12-02..01-02. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs Erik on the laptop itself (docker cargo volumes, housekeeping skill). Housekeeping: own clone clean, no worktrees; only `result` link is the prebuild own.
+
 
 - 2027-01-02 09:15 (health-watch) — `alert/DiskFillingUp//dev/mapper/cryptroot/ext4/samsung-ablo` (/ under 20% free, since 07:57Z; `T3CodeErrors` also firing): same laptop and blocker as 12-02..12-31. One re-check: `ssh samsung-ablo` banner timeout, no new evidence, so no retry loop. Disk cannot be measured or cleaned from the pc; needs Erik on the laptop itself (docker cargo volumes, housekeeping skill). Housekeeping: own clone clean, no worktrees or `result` links.
 
