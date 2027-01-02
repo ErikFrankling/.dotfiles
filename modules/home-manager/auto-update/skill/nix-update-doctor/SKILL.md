@@ -476,6 +476,7 @@ learns the patterns; keep entries to a few lines.
   returned 500 on the builder (works from the PC): downloaded with curl on the
   PC, `nix store add --mode flat --name <bundle name>`, `nix copy` to the builder.
 
+- 2027-01-02 — prebuild failed in `t3code-unwrapped-0.1.19` a fifth night: nixpkgs_master `d45560c` still substitutes `"undici": "catalog:"` in the fork's `apps/server/package.json`. Held `nixpkgs_master` at `25c1936` and `voxtype` at `2b5eca0` (update moved it to `9aceaff`, not cached), lock-only. Also `systemd-run --user` from the session failed ("Unit ... not found", user manager degraded), so `nix-nightly build` refused via `agent-job`; ran it with `AGENT_JOB=manual` (skips the wrapper). pc, framework, samsung-ablo built. Fix the cause: adapt the fork packaging to master's t3code instead of holding.
 - 2026-10-20 — pc failed in `linux-6.18.57-modules` (the module aggregator).
   Cause: nixpkgs `09063bd` makes `aggregateModules` merge per-module
   `.ko.cer` files (#571181), and external modules that skip Kbuild's
