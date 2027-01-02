@@ -8,18 +8,18 @@
 {
   boat-arm64 = {
     pname = "boat-arm64";
-    version = "1.0.211";
+    version = "1.0.213";
     src = fetchurl {
-      url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v1.0.211/boat-linux-arm64";
-      sha256 = "sha256-RTWZhk1e4MkOxVINXADBPtaa2elI2egjGhQ3zkRPWdo=";
+      url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v1.0.213/boat-linux-arm64";
+      sha256 = "sha256-khr4tGPOE/F7JM6rGF3Yb1SkYnyIh4sf0TsCXdnIz80=";
     };
   };
   boat-x64 = {
     pname = "boat-x64";
-    version = "1.0.211";
+    version = "1.0.213";
     src = fetchurl {
-      url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v1.0.211/boat-linux-x64";
-      sha256 = "sha256-qsMdHMGQtiF5H6xQviqzZKQqABxU7YSNn7RuZA1s7gQ=";
+      url = "https://github.com/ariana-dot-dev/agent-server/releases/download/boat-cli-v1.0.213/boat-linux-x64";
+      sha256 = "sha256-XD73MbY6gGS2zMELapBHit4TlF/StBEk7HywKf6ZAhY=";
     };
   };
 }

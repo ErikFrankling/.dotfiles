@@ -8,10 +8,10 @@
 {
   rex-tui = {
     pname = "rex-tui";
-    version = "1.16.0";
+    version = "1.16.1";
     src = fetchurl {
-      url = "https://github.com/zzwong/rex-ox/releases/download/v1.16.0/rex-ox-1.16.0-linux-x86_64.tar.gz";
-      sha256 = "sha256-4hrVdwS0E1LFPBOM7L2S4c47kokOzHzl/Yj57WSUSxk=";
+      url = "https://github.com/zzwong/rex-ox/releases/download/v1.16.1/rex-ox-1.16.1-linux-x86_64.tar.gz";
+      sha256 = "sha256-GLVfTuuNmTZWGt7GHOtTDEw97PNFTcnz877RVLHNaRY=";
     };
   };
 }
